@@ -250,18 +250,16 @@
       const BG = "#fdfdfd";              // page background, matches the video's white
       const framePath = (i) => `frames/frame_${String(i).padStart(4, "0")}.webp`;
 
-      // Scroll progress -> frame position. The landscape appears in only 6 frames
-      // (12-17), so those are spread over a longer stretch of the scroll.
-      const KEYS = [
-        [0.00, 6],    // after the intro
-        [0.30, 12],   // tractor on white
-        [0.62, 18],   // farmland fades in
-        [1.00, 40],   // farm scene settles
-      ];
+      // Intro: frames 1-24 (index 0-23) autoplay on load: the tractor on white, then the
+      // farmland and sky appear around it (frames 13-18). Scrolling then continues from there.
+      const INTRO_END = 23;
+      const INTRO_DURATION = 2600;  // ms
 
-      // Intro: frames 0..INTRO_END autoplay on load so the scene moves before scrolling.
-      const INTRO_END = KEYS[0][1];
-      const INTRO_DURATION = 1400;  // ms
+      // Scroll progress -> frame position, after the intro.
+      const KEYS = [
+        [0.00, INTRO_END],  // where the intro stops
+        [1.00, 40],         // farm scene settles
+      ];
 
       const canvas = document.getElementById("frames");
       const ctx = canvas.getContext("2d");
@@ -453,7 +451,7 @@
           if (introPos === null) return;              // cancelled by scrolling
           if (t0 === null) t0 = now;
           const t = Math.min(1, (now - t0) / INTRO_DURATION);
-          introPos = (1 - Math.pow(1 - t, 3)) * INTRO_END;
+          introPos = (0.5 - Math.cos(Math.PI * t) / 2) * INTRO_END;  // ease in and out
           render();
           if (t < 1) requestAnimationFrame(step); else { introPos = null; render(); }
         };
