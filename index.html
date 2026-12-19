@@ -600,7 +600,7 @@
         if (h + gap + capH > avail) { h = Math.max(avail - gap - capH, ch * 0.25); w = h * IMG_W / sh; }
         const y = top + Math.max(0, (avail - (h + gap + capH)) / 2);
         stage.style.setProperty("--cap-top", `${(y + h + gap) / dpr}px`);
-        portraitRect = { x: (cw - w) / 2, y, w, h, sy, sh, fadeTop: 0.1, fadeSide: 0.07 };
+        portraitRect = { x: (cw - w) / 2, y, w, h, sy, sh, fadeTop: 0.1 };
       }
 
       // Where the frame goes on screen, and which part of the source frame is shown.
@@ -610,7 +610,7 @@
           const sy = IMG_H * CROP_TOP, sh = IMG_H - sy;
           const ar = IMG_W / sh;
           let w = Math.min(cw * 0.54, ch * 0.85 * ar), h = w / ar;
-          return { x: cw - w - cw * 0.03, y: ch - h - ch * 0.02, w, h, sy, sh, fadeTop: 0.06, fadeSide: 0.1 };
+          return { x: cw - w, y: ch - h - ch * 0.02, w, h, sy, sh, fadeTop: 0.06 };   // runs to the right edge
         }
         if (!portraitRect) layoutPortrait(cw, ch);
         return portraitRect;
@@ -659,7 +659,7 @@
           sctx.globalAlpha = 1;
         }
 
-        // Feather all four edges into the page background.
+        // Fade the top and bottom edges into the page (no side fade).
         sctx.globalCompositeOperation = "destination-in";
         const v = sctx.createLinearGradient(0, 0, 0, sharp.height);
         v.addColorStop(0, "rgba(0,0,0,0)");
@@ -667,13 +667,6 @@
         v.addColorStop(0.8, "rgba(0,0,0,1)");
         v.addColorStop(1, "rgba(0,0,0,0)");
         sctx.fillStyle = v;
-        sctx.fillRect(0, 0, sharp.width, sharp.height);
-        const hz = sctx.createLinearGradient(0, 0, sharp.width, 0);
-        hz.addColorStop(0, "rgba(0,0,0,0)");
-        hz.addColorStop(r.fadeSide, "rgba(0,0,0,1)");
-        hz.addColorStop(1 - r.fadeSide, "rgba(0,0,0,1)");
-        hz.addColorStop(1, "rgba(0,0,0,0)");
-        sctx.fillStyle = hz;
         sctx.fillRect(0, 0, sharp.width, sharp.height);
         sctx.globalCompositeOperation = "source-over";
 
