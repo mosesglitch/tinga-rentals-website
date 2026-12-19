@@ -145,10 +145,6 @@
     }
     .btn.primary { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
     .btn:hover { filter: brightness(.96); }
-    footer {
-      border-top: 1px solid var(--line); color: var(--muted);
-      padding: 2rem clamp(1.25rem, 6vw, 5rem); font-size: .85rem; text-align: center;
-    }
 
     .section-eyebrow { color: var(--green-dark); font-size: .8rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: .75rem; }
     section.content .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
@@ -183,16 +179,60 @@
     /* More services */
     .services { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
 
-    /* Contact */
-    .contact-grid { display: grid; gap: 1.25rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-    .contact-grid h3 { font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
-    .contact-grid a { color: var(--fg); text-decoration: none; font-weight: 600; }
-    .contact-grid a:hover { color: var(--green-dark); }
-    .contact-grid address { font-style: normal; line-height: 1.6; color: var(--fg); }
-    .socials { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+    /* Contact call-to-action */
+    .cta-panel {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem;
+      background: linear-gradient(135deg, #eaf6ee, #f6fbf7); border: 1px solid #d5eadb; border-radius: 22px;
+      padding: clamp(2rem, 5vw, 3.5rem);
+    }
+    .cta-panel p { color: var(--muted); margin-top: .9rem; max-width: 34rem; line-height: 1.6; }
+    .cta-panel .actions { margin-top: 0; }
+    .btn svg { width: 1.2em; height: 1.2em; margin-right: .55rem; flex: none; }
+    .btn.wa { background: #25d366; border-color: #25d366; color: #0b2e17; }
 
-    footer .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1.5rem; }
-    footer img { height: 36px; width: auto; }
+    /* Footer */
+    .site-footer { background: #0f2a1a; color: #c9dccf; }
+    section.content#contact { padding-bottom: clamp(3rem, 7vw, 5rem); }
+    .footer-inner {
+      max-width: 72rem; margin: 0 auto; padding: clamp(3rem, 7vw, 4.5rem) clamp(1.25rem, 6vw, 5rem) 2.5rem;
+      display: grid; gap: 2.5rem 2rem; grid-template-columns: 1.4fr repeat(3, 1fr);
+    }
+    @media (max-width: 860px) { .footer-inner { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .footer-inner { grid-template-columns: 1fr; } }
+    .footer-logo { display: inline-block; background: #fff; border-radius: 14px; padding: .55rem .8rem; }
+    .footer-logo img { height: 60px; width: auto; display: block; }
+    .footer-brand p { margin: 1.1rem 0 0; line-height: 1.6; max-width: 20rem; font-size: .95rem; }
+    .footer-col { display: flex; flex-direction: column; gap: .65rem; font-size: .95rem; }
+    .footer-col h3 { color: #fff; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; margin-bottom: .35rem; }
+    .footer-col a { color: #c9dccf; text-decoration: none; }
+    .footer-col a:hover { color: #fff; }
+    .footer-col address { font-style: normal; line-height: 1.6; margin-top: .35rem; font-size: .9rem; }
+    .footer-bottom {
+      width: calc(min(72rem, 100%) - 2 * clamp(1.25rem, 6vw, 5rem)); margin: 0 auto; padding: 1.4rem 0 5.5rem;
+      border-top: 1px solid rgba(255,255,255,.12);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.5rem; font-size: .85rem;
+    }
+    .footer-bottom .socials { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+    .footer-bottom a { color: #c9dccf; text-decoration: none; }
+    .footer-bottom a:hover { color: #fff; }
+
+    /* Floating WhatsApp button */
+    .wa-float {
+      position: fixed; right: clamp(.9rem, 2.5vw, 1.5rem); bottom: clamp(.9rem, 2.5vw, 1.5rem); z-index: 30;
+      display: inline-flex; align-items: center; gap: .55rem;
+      background: #25d366; color: #0b2e17; text-decoration: none; font-weight: 700; font-size: .95rem;
+      padding: .8rem 1.2rem .8rem 1rem; border-radius: 999px;
+      box-shadow: 0 6px 20px rgba(11,46,23,.25), 0 2px 6px rgba(11,46,23,.15);
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .wa-float:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(11,46,23,.3); }
+    .wa-float svg { width: 1.6rem; height: 1.6rem; flex: none; }
+    .wa-float .short { display: none; }
+    @media (max-width: 640px) {
+      .wa-float { font-size: .9rem; padding: .7rem 1rem .7rem .85rem; }
+      .wa-float .long { display: none; }
+      .wa-float .short { display: inline; }
+    }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -207,7 +247,7 @@
       <a href="#implements">Implements</a>
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
-      <a class="cta" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now</a>
+      <a class="cta" href="https://wa.me/254712700283" data-wa="">Book now</a>
     </nav>
   </header>
 
@@ -221,8 +261,8 @@
         <h1>Time to<br /><em>mechanize</em>.</h1>
         <p>Affordable tractors and farm implements for hire, for individual farmers and groups.</p>
         <div class="hero-cta">
-          <a class="primary" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now</a>
-          <a href="https://wa.me/254722403344">WhatsApp us</a>
+          <a class="primary" href="https://wa.me/254712700283" data-wa="">Book now</a>
+          <a href="https://wa.me/254712700283" data-wa-text="Hello TingA, I'd like to ask about hiring farm equipment.">Chat with us on WhatsApp</a>
         </div>
       </div>
       <div class="caption" data-from="0.36" data-to="0.66">
@@ -251,7 +291,7 @@
         <div class="body">
           <h3>Ploughing</h3>
           <p>Turns over the upper layer of soil, bringing fresh nutrients to the surface while burying weeds and the remains of previous crops. It also aerates the soil and helps it hold moisture.</p>
-          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+          <a class="book" href="https://wa.me/254712700283" data-wa="Ploughing">Book now &rarr;</a>
         </div>
       </article>
       <article class="card implement">
@@ -259,7 +299,7 @@
         <div class="body">
           <h3>Harrowing</h3>
           <p>Breaks up lumps of soil for a finer finish and a good tilth for the seedbed. Usually the second step in field preparation, it protects the soil from drying out and improves air and water penetration.</p>
-          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+          <a class="book" href="https://wa.me/254712700283" data-wa="Harrowing">Book now &rarr;</a>
         </div>
       </article>
       <article class="card implement">
@@ -267,7 +307,7 @@
         <div class="body">
           <h3>Planting &amp; Seeding</h3>
           <p>Seeders place seed in the ground, increasing productivity and reducing labour costs. They range from simple broadcast seeders to air drills.</p>
-          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+          <a class="book" href="https://wa.me/254712700283" data-wa="Planting &amp; Seeding">Book now &rarr;</a>
         </div>
       </article>
       <article class="card implement">
@@ -275,7 +315,7 @@
         <div class="body">
           <h3>Spraying</h3>
           <p>Boom sprayers apply pesticides and fertilizers to crops. Proper spraying reduces crop disease and pests, improving crop quality and yield.</p>
-          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+          <a class="book" href="https://wa.me/254712700283" data-wa="Spraying">Book now &rarr;</a>
         </div>
       </article>
       <article class="card implement">
@@ -283,7 +323,7 @@
         <div class="body">
           <h3>Tractors</h3>
           <p>The power behind ploughing, harrowing, planting, spraying, fertilizing, harvesting and hauling, in a range of sizes and power for every farming process.</p>
-          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+          <a class="book" href="https://wa.me/254712700283" data-wa="Tractors">Book now &rarr;</a>
         </div>
       </article>
       <article class="card implement">
@@ -291,7 +331,7 @@
         <div class="body">
           <h3>Harvesting</h3>
           <p>Combine harvesters cut, thresh and clean grain crops in one operation, providing the power and technology to raise farm productivity.</p>
-          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+          <a class="book" href="https://wa.me/254712700283" data-wa="Harvesting">Book now &rarr;</a>
         </div>
       </article>
     </div>
@@ -324,12 +364,12 @@
     <h2>How to book</h2>
     <div class="grid steps">
       <div class="card"><h3>Choose your implement</h3><p>Pick the equipment you need for ploughing, harrowing, planting, spraying or harvesting.</p></div>
-      <div class="card"><h3>Send a booking request</h3><p>Fill in the online booking form, WhatsApp us or call <a href="tel:+254722403344">+254 722 403 344</a>.</p></div>
+      <div class="card"><h3>Send a booking request</h3><p>Tap <strong>Book now</strong> to send us your details on WhatsApp, or call <a href="tel:+254722403344">0722 403 344</a>.</p></div>
       <div class="card"><h3>Get a quote</h3><p>We confirm availability and send you a quote for your farm.</p></div>
     </div>
     <div class="actions">
-      <a class="btn primary" href="http://tingarentals.com/farm-implements-enquiry-form/">Go to booking form</a>
-      <a class="btn" href="https://wa.me/254722403344">WhatsApp us</a>
+      <a class="btn primary" href="https://wa.me/254712700283" data-wa="">Book on WhatsApp</a>
+      <a class="btn" href="tel:+254722403344">Call 0722 403 344</a>
     </div>
   </section>
 
@@ -361,7 +401,7 @@
         <div class="body">
           <h3>Truckshare</h3>
           <p>Affordable transport for your produce: book only the truck space you need, and we deliver to your nearest collection point.</p>
-          <a class="book" href="http://tingarentals.com/truckshare/">Learn more &rarr;</a>
+          <a class="book" href="https://wa.me/254712700283" data-wa-text="Hello TingA, I'd like to know more about Truckshare.">Ask on WhatsApp &rarr;</a>
         </div>
       </article>
       <article class="card implement">
@@ -369,50 +409,93 @@
         <div class="body">
           <h3>Super Grocer</h3>
           <p>We link farmers to off-takers to reduce post-harvest losses, part of Self Help Africa&rsquo;s AgriFi Kenya Challenge.</p>
-          <a class="book" href="http://tingarentals.com/super-grocer/">Learn more &rarr;</a>
+          <a class="book" href="https://wa.me/254712700283" data-wa-text="Hello TingA, I'd like to know more about Super Grocer.">Ask on WhatsApp &rarr;</a>
         </div>
       </article>
     </div>
   </section>
 
   <section class="content" id="contact">
-    <div class="section-eyebrow">Contact us</div>
-    <h2>Ready to mechanize your farm?</h2>
-    <p>Book your implements online, or talk to us by phone, WhatsApp or email.</p>
-    <div class="actions">
-      <a class="btn primary" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now</a>
-      <a class="btn" href="https://wa.me/254722403344">WhatsApp us</a>
-      <a class="btn" href="tel:+254722403344">Call +254 722 403 344</a>
-    </div>
-    <div class="contact-grid">
+    <div class="cta-panel">
       <div>
-        <h3>Phone &amp; email</h3>
-        <p><a href="tel:+254722403344">+254 722 403 344</a></p>
-        <p><a href="mailto:requests@tingarentals.com">requests@tingarentals.com</a></p>
+        <div class="section-eyebrow">Book your equipment</div>
+        <h2>Ready to mechanize your farm?</h2>
+        <p>Send us your details on WhatsApp and we'll get back to you with availability and a quote.</p>
       </div>
-      <div>
-        <h3>Head office</h3>
-        <address>Quipbank Centre<br />Dul Dul Go Downs, Mombasa Road<br />P.O. Box 4977 &ndash; 00200<br />Nairobi, Kenya</address>
-      </div>
-      <div>
-        <h3>Follow us</h3>
-        <p class="socials">
-          <a href="https://www.facebook.com/tinga.rentals/">Facebook</a>
-          <a href="https://www.instagram.com/tingarentalstores/">Instagram</a>
-          <a href="https://www.youtube.com/channel/UC264hyamSIlm0q6LVc4Lq_Q">YouTube</a>
-          <a href="https://twitter.com/tingastore">X (Twitter)</a>
-        </p>
+      <div class="actions">
+        <a class="btn wa" href="https://wa.me/254712700283" data-wa=""><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Book on WhatsApp</a>
+        <a class="btn" href="tel:+254722403344">Call 0722 403 344</a>
       </div>
     </div>
   </section>
 
-  <footer>
-    <div class="foot">
-      <img src="assets/logo.svg" alt="TingA" width="46" height="36" loading="lazy" />
-      <span>&copy; <span id="year"></span> TingA Rentals &middot; Farm equipment for hire</span>
-      <a href="http://tingarentals.com/privacy-policy/" style="color: inherit;">Privacy policy</a>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="footer-logo" href="#" aria-label="TingA Rentals home"><img src="assets/logo.svg" alt="TingA" width="76" height="60" loading="lazy" /></a>
+        <p>Affordable tractors and farm implements for hire, for individual farmers and groups.</p>
+      </div>
+      <nav class="footer-col" aria-label="Implements">
+        <h3>Implements</h3>
+        <a href="#implements">Ploughing</a>
+        <a href="#implements">Harrowing</a>
+        <a href="#implements">Planting &amp; Seeding</a>
+        <a href="#implements">Spraying</a>
+        <a href="#implements">Tractors</a>
+        <a href="#implements">Harvesting</a>
+      </nav>
+      <nav class="footer-col" aria-label="Company">
+        <h3>Company</h3>
+        <a href="#about">About TingA</a>
+        <a href="#how">How to book</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#more">Truckshare &amp; Super Grocer</a>
+      </nav>
+      <div class="footer-col">
+        <h3>Contact</h3>
+        <a href="https://wa.me/254712700283" data-wa-text="Hello TingA, I'd like to ask about hiring farm equipment.">WhatsApp: 0712 700 283</a>
+        <a href="tel:+254722403344">Call: 0722 403 344</a>
+        <a href="mailto:requests@tingarentals.com">requests@tingarentals.com</a>
+        <address>Quipbank Centre<br />Dul Dul Go Downs<br />Mombasa Road, Nairobi<br />P.O. Box 4977 &ndash; 00200</address>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; <span id="year"></span> TingA Rentals &middot; A product of Quipbank Trust Limited</span>
+      <span class="socials">
+        <a href="https://www.facebook.com/tinga.rentals/">Facebook</a>
+        <a href="https://www.instagram.com/tingarentalstores/">Instagram</a>
+        <a href="https://www.youtube.com/channel/UC264hyamSIlm0q6LVc4Lq_Q">YouTube</a>
+        <a href="https://twitter.com/tingastore">X</a>
+      </span>
     </div>
   </footer>
+
+  <!-- Floating WhatsApp chat button -->
+  <a class="wa-float" href="https://wa.me/254712700283" data-wa-text="Hello TingA, I'd like to ask about hiring farm equipment." aria-label="Chat with us on WhatsApp">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="long">Chat with us on WhatsApp</span><span class="short">Chat with us</span>
+  </a>
+
+  <script>
+    // WhatsApp links: "Book now" buttons open WhatsApp with a booking message ready to fill in.
+    (() => {
+      const WA_NUMBER = "254712700283";   // 0712 700 283
+      const link = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
+      const booking = (item) => [
+        item ? `Hello TingA, I would like to book: ${item}.` : "Hello TingA, I would like to book farm equipment.",
+        "",
+        ...(item ? [] : ["Equipment needed: "]),
+        "Name: ",
+        "Location (county / town): ",
+        "Farm size (acres): ",
+        "Preferred date: ",
+      ].join("\n");
+      document.querySelectorAll("[data-wa], [data-wa-text]").forEach((a) => {
+        a.href = "waText" in a.dataset ? link(a.dataset.waText) : link(booking(a.dataset.wa));
+        a.target = "_blank";
+        a.rel = "noopener";
+      });
+    })();
+  </script>
 
   <script>
     (() => {
