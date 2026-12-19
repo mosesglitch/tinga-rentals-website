@@ -4,15 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Tinga Rentals</title>
-  <meta name="description" content="Tinga Rentals hires out tractors, ploughs and other farm equipment for land preparation and every season of the farming year." />
+  <meta name="description" content="TingA Rentals: affordable tractors and farm implements for hire across the crop cycle, from ploughing and harrowing to planting, spraying and harvesting. For individual farmers and groups." />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png" />
+  <link rel="apple-touch-icon" href="assets/icon-180.png" />
   <link rel="preload" as="image" href="frames/frame_0001.webp" />
   <style>
     :root {
       --bg: #fdfdfd;          /* matches the video's white background */
       --fg: #1b261a;
       --muted: #5d6a58;
-      --green: #2e7d32;
-      --green-dark: #1f5a23;
+      --green: #27a156;       /* TingA brand green (from the logo) */
+      --green-dark: #1c7a40;  /* darker shade for buttons and small text (readable contrast) */
       --yellow: #f2c200;
       --soil: #6b3f22;
       --line: rgba(27,38,26,.1);
@@ -38,17 +41,19 @@
       box-shadow: 0 1px 0 var(--line);
       -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     }
-    .logo { font-weight: 800; letter-spacing: .14em; font-size: 1.05rem; text-transform: uppercase; color: var(--green-dark); }
-    .logo span { color: var(--fg); font-weight: 500; letter-spacing: .1em; }
+    .logo { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--fg); }
+    .logo img { height: 58px; width: auto; display: block; }
+    .logo span { font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: .85rem; }
+    @media (max-width: 420px) { .logo span { display: none; } }
     .nav-links { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2rem); }
     .nav-links a:not(.cta) { color: var(--fg); text-decoration: none; font-size: .9rem; opacity: .75; }
     .nav-links a:not(.cta):hover { opacity: 1; color: var(--green); }
     @media (max-width: 640px) { .nav-links a:not(.cta) { display: none; } }
     .nav a.cta {
-      color: #fff; background: var(--green); text-decoration: none;
+      color: #fff; background: var(--green-dark); text-decoration: none;
       font-weight: 600; font-size: .9rem; padding: .6rem 1.1rem; border-radius: 999px;
     }
-    .nav a.cta:hover { background: var(--green-dark); }
+    .nav a.cta:hover { background: #156333; }
 
     /* ---------- Scroll animation ---------- */
     .scrolly { position: relative; height: 400vh; }
@@ -65,7 +70,7 @@
     }
     .caption.active { opacity: 1; transform: translateY(-50%); }
     .eyebrow {
-      color: var(--green); font-size: .8rem; font-weight: 700;
+      color: var(--green-dark); font-size: .8rem; font-weight: 700;
       letter-spacing: .2em; text-transform: uppercase; margin-bottom: .75rem;
     }
     .caption h1, .caption h2 {
@@ -77,7 +82,7 @@
       text-decoration: none; font-weight: 600; font-size: .95rem; padding: .8rem 1.3rem; border-radius: 999px;
       border: 1px solid var(--line); color: var(--fg); background: #fff;
     }
-    .hero-cta a.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .hero-cta a.primary { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
     .caption.active .hero-cta { pointer-events: auto; }
     .caption p { margin-top: 1rem; color: var(--muted); font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.55; }
 
@@ -118,6 +123,7 @@
     }
     .card h3 { font-size: 1.15rem; margin-bottom: .6rem; }
     .card p { color: var(--muted); line-height: 1.55; font-size: .95rem; }
+    .card p a { color: var(--green-dark); font-weight: 600; text-decoration: none; white-space: nowrap; }
     .card .tag {
       display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
       color: var(--green); margin-bottom: .9rem;
@@ -137,12 +143,56 @@
       display: inline-flex; align-items: center; text-decoration: none; font-weight: 600;
       padding: .9rem 1.4rem; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); background: #fff;
     }
-    .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn.primary { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
     .btn:hover { filter: brightness(.96); }
     footer {
       border-top: 1px solid var(--line); color: var(--muted);
       padding: 2rem clamp(1.25rem, 6vw, 5rem); font-size: .85rem; text-align: center;
     }
+
+    .section-eyebrow { color: var(--green-dark); font-size: .8rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: .75rem; }
+    section.content .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+
+    /* Implements */
+    .implements { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+    .implement { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .implement img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #eef2ec; }
+    .implement .body { padding: 1.4rem 1.5rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
+    .implement .body p { flex: 1; }
+    .implement a.book { margin-top: 1.1rem; color: var(--green-dark); font-weight: 700; text-decoration: none; font-size: .95rem; }
+    .implement a.book:hover { text-decoration: underline; }
+
+    /* Who it's for + stats */
+    .split { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); align-items: start; margin-top: 1rem; }
+    .split p { color: var(--muted); line-height: 1.65; margin-top: 1rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; list-style: none; }
+    .chips li { background: #eef6f0; color: var(--green-dark); border-radius: 999px; padding: .45rem .9rem; font-size: .88rem; font-weight: 600; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.4rem; }
+    .stat b { display: block; font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 800; color: var(--green-dark); letter-spacing: -.02em; }
+    .stat span { color: var(--muted); font-size: .9rem; }
+    .about-note { margin-top: 1.25rem; font-size: .92rem; color: var(--muted); line-height: 1.6; }
+
+    /* Testimonials */
+    .quotes { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+    .quote blockquote { font-size: 1.05rem; line-height: 1.55; color: var(--fg); }
+    .quote blockquote::before { content: "\201C"; display: block; font-size: 3rem; line-height: .8; color: var(--green); font-weight: 800; }
+    .quote figcaption { margin-top: 1.1rem; font-size: .85rem; color: var(--muted); }
+    .quote figcaption b { display: block; color: var(--fg); letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; }
+
+    /* More services */
+    .services { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+
+    /* Contact */
+    .contact-grid { display: grid; gap: 1.25rem; margin-top: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+    .contact-grid h3 { font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: .6rem; }
+    .contact-grid a { color: var(--fg); text-decoration: none; font-weight: 600; }
+    .contact-grid a:hover { color: var(--green-dark); }
+    .contact-grid address { font-style: normal; line-height: 1.6; color: var(--fg); }
+    .socials { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
+
+    footer .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem 1.5rem; }
+    footer img { height: 36px; width: auto; }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -152,38 +202,38 @@
 </head>
 <body>
   <header class="nav">
-    <div class="logo">Tinga <span>Rentals</span></div>
+    <a class="logo" href="#" aria-label="TingA Rentals home"><img src="assets/logo.svg" alt="TingA" width="64" height="50" /><span>Rentals</span></a>
     <nav class="nav-links">
-      <a href="#fleet">Equipment</a>
-      <a href="#how">How it works</a>
+      <a href="#implements">Implements</a>
+      <a href="#about">About</a>
       <a href="#contact">Contact</a>
-      <a class="cta" href="#contact">Request a quote</a>
+      <a class="cta" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now</a>
     </nav>
   </header>
 
   <!-- Scroll-driven frame animation -->
   <section class="scrolly" id="scrolly">
     <div class="stage">
-      <canvas id="frames" role="img" aria-label="A tractor with a plough on a white background; as you scroll, green farmland and a freshly ploughed field appear around it"></canvas>
+      <canvas id="frames" role="img" aria-label="A tractor with a plough on a white background; green farmland, a freshly ploughed field and a blue sky appear around it"></canvas>
 
       <div class="caption" data-from="0" data-to="0.27">
         <div class="eyebrow">Farm equipment rentals</div>
-        <h1>Power for<br />every <em>season</em>.</h1>
-        <p>Tractors, ploughs and farm implements for hire.</p>
+        <h1>Time to<br /><em>mechanize</em>.</h1>
+        <p>Affordable tractors and farm implements for hire, for individual farmers and groups.</p>
         <div class="hero-cta">
-          <a class="primary" href="#contact">Request a quote</a>
-          <a href="#fleet">See equipment</a>
+          <a class="primary" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now</a>
+          <a href="https://wa.me/254722403344">WhatsApp us</a>
         </div>
       </div>
       <div class="caption" data-from="0.36" data-to="0.66">
-        <div class="eyebrow">Tractors &middot; Ploughs &middot; Implements</div>
-        <h2>Ready for<br />your <em>field</em>.</h2>
-        <p>Hire tractors and implements for ploughing and land preparation &mdash; by the day, the week or the season.</p>
+        <div class="eyebrow">Plough &middot; Harrow &middot; Plant &middot; Spray &middot; Harvest</div>
+        <h2>The whole <em>crop cycle</em>, covered.</h2>
+        <p>From land preparation to harvest, TingA has the machinery you need.</p>
       </div>
       <div class="caption" data-from="0.74" data-to="1.01">
-        <div class="eyebrow">Rent, don't buy</div>
+        <div class="eyebrow">Rent, lease or own</div>
         <h2>Spend on your <em>harvest</em>, not on machinery.</h2>
-        <p>Get the equipment you need, when you need it.</p>
+        <p>Register with TingA as an individual or a group and get the opportunity to rent, lease or own a tractor.</p>
       </div>
 
       <div class="loader" id="loader">Loading 0%</div>
@@ -191,55 +241,178 @@
     </div>
   </section>
 
-  <section class="content" id="fleet">
-    <h2>Our equipment</h2>
-    <p>Machinery for land preparation and the farming season. Tell us about your farm and we'll match you with the right equipment.</p>
-    <div class="grid">
-      <div class="card">
-        <span class="tag">Power</span>
-        <h3>Tractors</h3>
-        <p>Reliable tractors to pull your implements across the field.</p>
+  <section class="content" id="implements">
+    <div class="section-eyebrow">Farm implements</div>
+    <h2>Machinery for every farming process</h2>
+    <p>Our wide range of farm mechanization equipment covers pre-cultivation, land preparation, crop establishment, crop management and harvesting.</p>
+    <div class="grid implements">
+      <article class="card implement">
+        <img src="assets/images/ploughing.webp" alt="A tractor ploughing a field with a disc plough" width="400" height="225" loading="lazy" />
+        <div class="body">
+          <h3>Ploughing</h3>
+          <p>Turns over the upper layer of soil, bringing fresh nutrients to the surface while burying weeds and the remains of previous crops. It also aerates the soil and helps it hold moisture.</p>
+          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+        </div>
+      </article>
+      <article class="card implement">
+        <img src="assets/images/harrowing.webp" alt="A disc harrow behind a tractor in a field" width="400" height="225" loading="lazy" />
+        <div class="body">
+          <h3>Harrowing</h3>
+          <p>Breaks up lumps of soil for a finer finish and a good tilth for the seedbed. Usually the second step in field preparation, it protects the soil from drying out and improves air and water penetration.</p>
+          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+        </div>
+      </article>
+      <article class="card implement">
+        <img src="assets/images/planting.webp" alt="A wide multi-row planter in a field" width="400" height="225" loading="lazy" />
+        <div class="body">
+          <h3>Planting &amp; Seeding</h3>
+          <p>Seeders place seed in the ground, increasing productivity and reducing labour costs. They range from simple broadcast seeders to air drills.</p>
+          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+        </div>
+      </article>
+      <article class="card implement">
+        <img src="assets/images/spraying.webp" alt="A tractor with a boom sprayer spraying a green field" width="400" height="225" loading="lazy" />
+        <div class="body">
+          <h3>Spraying</h3>
+          <p>Boom sprayers apply pesticides and fertilizers to crops. Proper spraying reduces crop disease and pests, improving crop quality and yield.</p>
+          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+        </div>
+      </article>
+      <article class="card implement">
+        <img src="assets/images/tractors.webp" alt="A large green farm tractor" width="400" height="225" loading="lazy" />
+        <div class="body">
+          <h3>Tractors</h3>
+          <p>The power behind ploughing, harrowing, planting, spraying, fertilizing, harvesting and hauling, in a range of sizes and power for every farming process.</p>
+          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+        </div>
+      </article>
+      <article class="card implement">
+        <img src="assets/images/harvesting.webp" alt="A combine harvester in a wheat field" width="400" height="225" loading="lazy" />
+        <div class="body">
+          <h3>Harvesting</h3>
+          <p>Combine harvesters cut, thresh and clean grain crops in one operation, providing the power and technology to raise farm productivity.</p>
+          <a class="book" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now &rarr;</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="content" id="about">
+    <div class="section-eyebrow">Who we serve</div>
+    <h2>Built for farming communities</h2>
+    <div class="split">
+      <div>
+        <p>TingA is a simple online rental platform that gives farmers access to affordable agricultural machinery and implements for hire. Our community model lets farmers register for mechanization services as individuals or as groups.</p>
+        <ul class="chips" aria-label="Who can register">
+          <li>Small-scale farmers</li><li>Large-scale farmers</li><li>Chamas</li><li>SACCOs</li>
+          <li>Co-operative societies</li><li>NGOs</li><li>Churches</li><li>Agricultural institutions</li>
+        </ul>
+        <p>We also offer <strong>lease-to-own</strong> options on equipment such as water harvesting and storage solutions, irrigation kits and greenhouses.</p>
+        <p class="about-note">Established in 2017, TingA is a product of Quipbank Trust Limited, a subsidiary of Vehicle and Equipment Leasing Limited (VAELL). Our Quipbank centres cover Kenya, Uganda and Tanzania.</p>
       </div>
-      <div class="card">
-        <span class="tag">Tillage</span>
-        <h3>Ploughs</h3>
-        <p>Break and turn the soil to prepare your land for planting.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Seedbed</span>
-        <h3>Harrows</h3>
-        <p>Level and break up the soil after ploughing for a fine seedbed.</p>
-      </div>
-      <div class="card more">
-        <h3>Need something else?</h3>
-        <p>Ask us about other farm equipment for your season.</p>
-        <a href="#contact">Send an enquiry &rarr;</a>
+      <div class="stats">
+        <div class="stat"><b>6,000+</b><span>Smallholder farmers trained</span></div>
+        <div class="stat"><b>2,500</b><span>Mechanization-impacted farmers</span></div>
+        <div class="stat"><b>15,000+</b><span>Acres cultivated</span></div>
+        <div class="stat"><b>500</b><span>Jobs created</span></div>
       </div>
     </div>
   </section>
 
   <section class="content" id="how">
-    <h2>How hiring works</h2>
+    <div class="section-eyebrow">Simple booking process</div>
+    <h2>How to book</h2>
     <div class="grid steps">
-      <div class="card"><h3>Tell us about your farm</h3><p>Share your location, the size of the land and the work you need done.</p></div>
-      <div class="card"><h3>Get a quote</h3><p>We recommend the right equipment and send you a quote.</p></div>
-      <div class="card"><h3>We deliver to your farm</h3><p>Your equipment arrives ready to work.</p></div>
-      <div class="card"><h3>Return when done</h3><p>Extend the hire if the work runs long, or we collect when you're finished.</p></div>
+      <div class="card"><h3>Choose your implement</h3><p>Pick the equipment you need for ploughing, harrowing, planting, spraying or harvesting.</p></div>
+      <div class="card"><h3>Send a booking request</h3><p>Fill in the online booking form, WhatsApp us or call <a href="tel:+254722403344">+254 722 403 344</a>.</p></div>
+      <div class="card"><h3>Get a quote</h3><p>We confirm availability and send you a quote for your farm.</p></div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="http://tingarentals.com/farm-implements-enquiry-form/">Go to booking form</a>
+      <a class="btn" href="https://wa.me/254722403344">WhatsApp us</a>
+    </div>
+  </section>
+
+  <section class="content" id="testimonials">
+    <div class="section-eyebrow">Testimonials</div>
+    <h2>What farmers say</h2>
+    <div class="grid quotes">
+      <figure class="card quote">
+        <blockquote>Tinga has never failed to supply the equipment necessary for all our farming activities at favorable market rates.</blockquote>
+        <figcaption><b>Mercy Kailemia</b>SACCO member</figcaption>
+      </figure>
+      <figure class="card quote">
+        <blockquote>We got together as a farming community to lease planting equipment, which greatly helped our mechanization efforts.</blockquote>
+        <figcaption><b>Joseph Tiampati</b>Farmer</figcaption>
+      </figure>
+      <figure class="card quote">
+        <blockquote>I joined the partnership program last year and I&rsquo;ve greatly benefitted from the constant demand Tinga generates.</blockquote>
+        <figcaption><b>John Ndirangu</b>Equipment owner</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="content" id="more">
+    <div class="section-eyebrow">More from TingA</div>
+    <h2>From the field to the market</h2>
+    <div class="grid services">
+      <article class="card implement">
+        <img src="assets/images/truckshare.webp" alt="A TingA Truckshare delivery truck" width="400" height="225" loading="lazy" />
+        <div class="body">
+          <h3>Truckshare</h3>
+          <p>Affordable transport for your produce: book only the truck space you need, and we deliver to your nearest collection point.</p>
+          <a class="book" href="http://tingarentals.com/truckshare/">Learn more &rarr;</a>
+        </div>
+      </article>
+      <article class="card implement">
+        <img src="assets/images/super-grocer.webp" alt="Farm workers harvesting a crop" width="400" height="225" loading="lazy" />
+        <div class="body">
+          <h3>Super Grocer</h3>
+          <p>We link farmers to off-takers to reduce post-harvest losses, part of Self Help Africa&rsquo;s AgriFi Kenya Challenge.</p>
+          <a class="book" href="http://tingarentals.com/super-grocer/">Learn more &rarr;</a>
+        </div>
+      </article>
     </div>
   </section>
 
   <section class="content" id="contact">
-    <h2>Get a quote for your season.</h2>
-    <p>Tell us what equipment you need, where and for how long, and we'll get back to you.</p>
-    <!-- TODO: replace the placeholder phone number, WhatsApp number and email below with Tinga Rentals' real contact details -->
-    <div class="contact">
-      <a class="btn primary" href="tel:+0000000000">Call [phone number]</a>
-      <a class="btn" href="https://wa.me/0000000000">WhatsApp</a>
-      <a class="btn" href="mailto:info@example.com?subject=Farm%20equipment%20hire%20enquiry">Email [email address]</a>
+    <div class="section-eyebrow">Contact us</div>
+    <h2>Ready to mechanize your farm?</h2>
+    <p>Book your implements online, or talk to us by phone, WhatsApp or email.</p>
+    <div class="actions">
+      <a class="btn primary" href="http://tingarentals.com/farm-implements-enquiry-form/">Book now</a>
+      <a class="btn" href="https://wa.me/254722403344">WhatsApp us</a>
+      <a class="btn" href="tel:+254722403344">Call +254 722 403 344</a>
+    </div>
+    <div class="contact-grid">
+      <div>
+        <h3>Phone &amp; email</h3>
+        <p><a href="tel:+254722403344">+254 722 403 344</a></p>
+        <p><a href="mailto:requests@tingarentals.com">requests@tingarentals.com</a></p>
+      </div>
+      <div>
+        <h3>Head office</h3>
+        <address>Quipbank Centre<br />Dul Dul Go Downs, Mombasa Road<br />P.O. Box 4977 &ndash; 00200<br />Nairobi, Kenya</address>
+      </div>
+      <div>
+        <h3>Follow us</h3>
+        <p class="socials">
+          <a href="https://www.facebook.com/tinga.rentals/">Facebook</a>
+          <a href="https://www.instagram.com/tingarentalstores/">Instagram</a>
+          <a href="https://www.youtube.com/channel/UC264hyamSIlm0q6LVc4Lq_Q">YouTube</a>
+          <a href="https://twitter.com/tingastore">X (Twitter)</a>
+        </p>
+      </div>
     </div>
   </section>
 
-  <footer>&copy; <span id="year"></span> Tinga Rentals &middot; Tractor &amp; farm equipment rentals</footer>
+  <footer>
+    <div class="foot">
+      <img src="assets/logo.svg" alt="TingA" width="46" height="36" loading="lazy" />
+      <span>&copy; <span id="year"></span> TingA Rentals &middot; Farm equipment for hire</span>
+      <a href="http://tingarentals.com/privacy-policy/" style="color: inherit;">Privacy policy</a>
+    </div>
+  </footer>
 
   <script>
     (() => {
