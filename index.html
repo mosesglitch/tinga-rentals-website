@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tinga Rentals</title>
+  <meta name="description" content="Tinga Rentals hires out tractors, ploughs and other farm equipment for land preparation and every season of the farming year." />
+  <link rel="preload" as="image" href="frames/frame_0001.webp" />
+  <style>
+    :root {
+      --bg: #fdfdfd;          /* matches the video's white background */
+      --fg: #1b261a;
+      --muted: #5d6a58;
+      --green: #2e7d32;
+      --green-dark: #1f5a23;
+      --yellow: #f2c200;
+      --soil: #6b3f22;
+      --line: rgba(27,38,26,.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ---------- Nav ---------- */
+    .nav {
+      position: fixed; inset: 0 0 auto 0; z-index: 20; height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 clamp(1.25rem, 4vw, 3rem);
+      transition: background .3s, box-shadow .3s;
+    }
+    .nav.solid {
+      background: rgba(253,253,253,.94);
+      box-shadow: 0 1px 0 var(--line);
+      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    }
+    .logo { font-weight: 800; letter-spacing: .14em; font-size: 1.05rem; text-transform: uppercase; color: var(--green-dark); }
+    .logo span { color: var(--fg); font-weight: 500; letter-spacing: .1em; }
+    .nav-links { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2rem); }
+    .nav-links a:not(.cta) { color: var(--fg); text-decoration: none; font-size: .9rem; opacity: .75; }
+    .nav-links a:not(.cta):hover { opacity: 1; color: var(--green); }
+    @media (max-width: 640px) { .nav-links a:not(.cta) { display: none; } }
+    .nav a.cta {
+      color: #fff; background: var(--green); text-decoration: none;
+      font-weight: 600; font-size: .9rem; padding: .6rem 1.1rem; border-radius: 999px;
+    }
+    .nav a.cta:hover { background: var(--green-dark); }
+
+    /* ---------- Scroll animation ---------- */
+    .scrolly { position: relative; height: 400vh; }
+    @media (orientation: portrait) { .scrolly { height: 225vh; } }
+    .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+    #frames { display: block; width: 100%; height: 100%; }
+
+    .caption {
+      position: absolute; left: clamp(1.25rem, 6vw, 5rem); top: 50%;
+      max-width: min(34rem, 40vw);
+      opacity: 0; transform: translateY(calc(-50% + 24px));
+      transition: opacity .5s ease, transform .5s ease;
+      pointer-events: none;
+    }
+    .caption.active { opacity: 1; transform: translateY(-50%); }
+    .eyebrow {
+      color: var(--green); font-size: .8rem; font-weight: 700;
+      letter-spacing: .2em; text-transform: uppercase; margin-bottom: .75rem;
+    }
+    .caption h1, .caption h2 {
+      font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.04; font-weight: 800; letter-spacing: -.02em;
+    }
+    .caption h1 em, .caption h2 em { font-style: normal; color: var(--green); }
+    .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
+    .hero-cta a {
+      text-decoration: none; font-weight: 600; font-size: .95rem; padding: .8rem 1.3rem; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--fg); background: #fff;
+    }
+    .hero-cta a.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .caption.active .hero-cta { pointer-events: auto; }
+    .caption p { margin-top: 1rem; color: var(--muted); font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.55; }
+
+    /* Portrait: video at the top, caption underneath */
+    @media (orientation: portrait) {
+      .caption {
+        top: var(--cap-top, auto); bottom: auto; right: clamp(1.25rem, 6vw, 5rem);
+        max-width: 34rem; transform: translateY(24px);
+      }
+      .caption.active { transform: none; }
+      .caption h1, .caption h2 { font-size: clamp(2.1rem, 9.5vw, 3.4rem); }
+      .caption p { margin-top: .7rem; font-size: 1.02rem; }
+      .hero-cta { margin-top: 1.25rem; }
+      .scroll-hint { display: none; }
+      .loader { bottom: auto; top: 70px; }
+    }
+
+    .scroll-hint, .loader {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+      transition: opacity .3s;
+    }
+    .scroll-hint { bottom: 1.25rem; }
+    .loader { bottom: 2.75rem; }
+    .loader.done { opacity: 0; }
+
+    /* ---------- Sections ---------- */
+    section.content {
+      padding: clamp(4rem, 10vw, 8rem) clamp(1.25rem, 6vw, 5rem);
+      max-width: 72rem; margin: 0 auto;
+    }
+    section.content h2 { font-size: clamp(1.8rem, 3.5vw, 2.75rem); font-weight: 800; letter-spacing: -.01em; }
+    section.content > p { color: var(--muted); margin-top: 1rem; max-width: 40rem; line-height: 1.6; }
+    .grid { display: grid; gap: 1.25rem; margin-top: 3rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+    .card {
+      border: 1px solid var(--line); border-radius: 14px; padding: 1.75rem; background: #fff;
+      box-shadow: 0 1px 2px rgba(27,38,26,.04), 0 8px 24px rgba(27,38,26,.05);
+    }
+    .card h3 { font-size: 1.15rem; margin-bottom: .6rem; }
+    .card p { color: var(--muted); line-height: 1.55; font-size: .95rem; }
+    .card .tag {
+      display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
+      color: var(--green); margin-bottom: .9rem;
+    }
+    .card.more { background: none; box-shadow: none; border-style: dashed; display: flex; flex-direction: column; justify-content: center; }
+    .card.more a { color: var(--green); font-weight: 600; text-decoration: none; margin-top: 1rem; }
+
+    .steps { counter-reset: step; }
+    .steps .card h3::before {
+      counter-increment: step; content: counter(step, decimal-leading-zero);
+      display: block; color: var(--soil); font-size: .8rem; letter-spacing: .15em; margin-bottom: .6rem;
+    }
+
+    #contact { text-align: left; }
+    .contact { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 1rem; }
+    .btn {
+      display: inline-flex; align-items: center; text-decoration: none; font-weight: 600;
+      padding: .9rem 1.4rem; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); background: #fff;
+    }
+    .btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+    .btn:hover { filter: brightness(.96); }
+    footer {
+      border-top: 1px solid var(--line); color: var(--muted);
+      padding: 2rem clamp(1.25rem, 6vw, 5rem); font-size: .85rem; text-align: center;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .caption { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="logo">Tinga <span>Rentals</span></div>
+    <nav class="nav-links">
+      <a href="#fleet">Equipment</a>
+      <a href="#how">How it works</a>
+      <a href="#contact">Contact</a>
+      <a class="cta" href="#contact">Request a quote</a>
+    </nav>
+  </header>
+
+  <!-- Scroll-driven frame animation -->
+  <section class="scrolly" id="scrolly">
+    <div class="stage">
+      <canvas id="frames" role="img" aria-label="A tractor with a plough on a white background; as you scroll, green farmland and a freshly ploughed field appear around it"></canvas>
+
+      <div class="caption" data-from="0" data-to="0.27">
+        <div class="eyebrow">Farm equipment rentals</div>
+        <h1>Power for<br />every <em>season</em>.</h1>
+        <p>Tractors, ploughs and farm implements for hire.</p>
+        <div class="hero-cta">
+          <a class="primary" href="#contact">Request a quote</a>
+          <a href="#fleet">See equipment</a>
+        </div>
+      </div>
+      <div class="caption" data-from="0.36" data-to="0.66">
+        <div class="eyebrow">Tractors &middot; Ploughs &middot; Implements</div>
+        <h2>Ready for<br />your <em>field</em>.</h2>
+        <p>Hire tractors and implements for ploughing and land preparation &mdash; by the day, the week or the season.</p>
+      </div>
+      <div class="caption" data-from="0.74" data-to="1.01">
+        <div class="eyebrow">Rent, don't buy</div>
+        <h2>Spend on your <em>harvest</em>, not on machinery.</h2>
+        <p>Get the equipment you need, when you need it.</p>
+      </div>
+
+      <div class="loader" id="loader">Loading 0%</div>
+      <div class="scroll-hint" id="scroll-hint">Scroll &darr;</div>
+    </div>
+  </section>
+
+  <section class="content" id="fleet">
+    <h2>Our equipment</h2>
+    <p>Machinery for land preparation and the farming season. Tell us about your farm and we'll match you with the right equipment.</p>
+    <div class="grid">
+      <div class="card">
+        <span class="tag">Power</span>
+        <h3>Tractors</h3>
+        <p>Reliable tractors to pull your implements across the field.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Tillage</span>
+        <h3>Ploughs</h3>
+        <p>Break and turn the soil to prepare your land for planting.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Seedbed</span>
+        <h3>Harrows</h3>
+        <p>Level and break up the soil after ploughing for a fine seedbed.</p>
+      </div>
+      <div class="card more">
+        <h3>Need something else?</h3>
+        <p>Ask us about other farm equipment for your season.</p>
+        <a href="#contact">Send an enquiry &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="content" id="how">
+    <h2>How hiring works</h2>
+    <div class="grid steps">
+      <div class="card"><h3>Tell us about your farm</h3><p>Share your location, the size of the land and the work you need done.</p></div>
+      <div class="card"><h3>Get a quote</h3><p>We recommend the right equipment and send you a quote.</p></div>
+      <div class="card"><h3>We deliver to your farm</h3><p>Your equipment arrives ready to work.</p></div>
+      <div class="card"><h3>Return when done</h3><p>Extend the hire if the work runs long, or we collect when you're finished.</p></div>
+    </div>
+  </section>
+
+  <section class="content" id="contact">
+    <h2>Get a quote for your season.</h2>
+    <p>Tell us what equipment you need, where and for how long, and we'll get back to you.</p>
+    <!-- TODO: replace the placeholder phone number, WhatsApp number and email below with Tinga Rentals' real contact details -->
+    <div class="contact">
+      <a class="btn primary" href="tel:+0000000000">Call [phone number]</a>
+      <a class="btn" href="https://wa.me/0000000000">WhatsApp</a>
+      <a class="btn" href="mailto:info@example.com?subject=Farm%20equipment%20hire%20enquiry">Email [email address]</a>
+    </div>
+  </section>
+
+  <footer>&copy; <span id="year"></span> Tinga Rentals &middot; Tractor &amp; farm equipment rentals</footer>
+
+  <script>
+    (() => {
+      // 41 WebP frames picked from the video's 73: every 2nd frame where the scene barely
+      // changes, every frame while the farmland appears (crossfading fills the gaps).
+      const FRAME_COUNT = 41;
+      const IMG_W = 852, IMG_H = 1064;  // video frame size (portrait, ~4:5)
+      const BG = "#fdfdfd";              // page background, matches the video's white
+      const framePath = (i) => `frames/frame_${String(i).padStart(4, "0")}.webp`;
+
+      // Scroll progress -> frame position. The landscape appears in only 6 frames
+      // (12-17), so those are spread over a longer stretch of the scroll.
+      const KEYS = [
+        [0.00, 6],    // after the intro
+        [0.30, 12],   // tractor on white
+        [0.62, 18],   // farmland fades in
+        [1.00, 40],   // farm scene settles
+      ];
+
+      // Intro: frames 0..INTRO_END autoplay on load so the scene moves before scrolling.
+      const INTRO_END = KEYS[0][1];
+      const INTRO_DURATION = 1400;  // ms
+
+      const canvas = document.getElementById("frames");
+      const ctx = canvas.getContext("2d");
+      const scrolly = document.getElementById("scrolly");
+      const loader = document.getElementById("loader");
+      const hint = document.getElementById("scroll-hint");
+      const nav = document.querySelector(".nav");
+
+      // Sky: the video's sky is pale and fades to white near the top of the frame. The white
+      // part is cropped off and a sky gradient is painted from the top of the page down to the
+      // horizon instead. It fades in with the farmland (frames 12-16).
+      const SKY_TOP = "#a9cbeb";     // top of the page
+      const SKY_LOW = "#e6eff9";     // matches the video's sky just above the hills
+      const SKY_FROM = 12, SKY_TO = 16;
+      const CROP_TOP = 0.35;         // white sky trimmed off the top of every frame
+      const HORIZON = 0.43;          // hills start at ~43% of the frame height
+      const captions = [...document.querySelectorAll(".caption")];
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const images = new Array(FRAME_COUNT);
+      let loaded = 0, introLoaded = 0, introStarted = false;
+      let introPos = 0;         // frame position during the intro; null once it is over
+      let drawnPos = -1, drawnComplete = false;
+      let ticking = false;
+      let dpr = 1;
+
+      for (let i = 0; i < FRAME_COUNT; i++) {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = img.onerror = () => {
+          loaded++;
+          loader.textContent = `Loading ${Math.round((loaded / FRAME_COUNT) * 100)}%`;
+          if (loaded === FRAME_COUNT) loader.classList.add("done");
+          if (i <= INTRO_END && ++introLoaded === INTRO_END + 1) startIntro();
+          drawnPos = -1; requestRender();
+        };
+        img.src = framePath(i + 1);
+        images[i] = img;
+      }
+
+      const ready = (img) => img && img.complete && img.naturalWidth > 0;
+
+      function progress() {
+        const rect = scrolly.getBoundingClientRect();
+        const total = scrolly.offsetHeight - window.innerHeight;
+        return Math.min(1, Math.max(0, -rect.top / total));
+      }
+
+      function scrollPos(p) {
+        for (let k = 1; k < KEYS.length; k++) {
+          const [p0, f0] = KEYS[k - 1], [p1, f1] = KEYS[k];
+          if (p <= p1) return f0 + (f1 - f0) * ((p - p0) / (p1 - p0));
+        }
+        return KEYS[KEYS.length - 1][1];
+      }
+
+      const targetPos = () => (introPos !== null ? introPos : scrollPos(progress()));
+
+      function nearestLoaded(idx) {
+        for (let d = 0; d < FRAME_COUNT; d++) {
+          for (const j of [idx - d, idx + d]) if (ready(images[j])) return images[j];
+        }
+        return null;
+      }
+
+      // Portrait (phones): trim the empty white sky at the top and a little at the bottom,
+      // zoom in slightly, and keep the image and caption together as one centred group.
+      const PORTRAIT = { cropTop: CROP_TOP, cropBottom: 0.12, zoom: 1.08, gap: 12 };
+      const NAV_H = 64;
+      const stage = document.querySelector(".stage");
+      let portraitRect = null;
+
+      function layoutPortrait(cw, ch) {
+        const sy = IMG_H * PORTRAIT.cropTop;
+        const sh = IMG_H * (1 - PORTRAIT.cropTop - PORTRAIT.cropBottom);
+        const gap = PORTRAIT.gap * dpr, top = NAV_H * dpr, avail = ch - top;
+        const capH = Math.max(...captions.map((c) => c.offsetHeight)) * dpr;  // tallest caption
+        let w = cw * PORTRAIT.zoom, h = w * sh / IMG_W;
+        if (h + gap + capH > avail) { h = Math.max(avail - gap - capH, ch * 0.25); w = h * IMG_W / sh; }
+        const y = top + Math.max(0, (avail - (h + gap + capH)) / 2);
+        stage.style.setProperty("--cap-top", `${(y + h + gap) / dpr}px`);
+        portraitRect = { x: (cw - w) / 2, y, w, h, sy, sh, fadeTop: 0.1, fadeSide: 0.07 };
+      }
+
+      // Where the frame goes on screen, and which part of the source frame is shown.
+      function frameRect(cw, ch) {
+        if (cw / ch >= 1) {
+          // Landscape: image on the right, near the bottom, sky above it; text on the left.
+          const sy = IMG_H * CROP_TOP, sh = IMG_H - sy;
+          const ar = IMG_W / sh;
+          let w = Math.min(cw * 0.54, ch * 0.85 * ar), h = w / ar;
+          return { x: cw - w - cw * 0.03, y: ch - h - ch * 0.02, w, h, sy, sh, fadeTop: 0.06, fadeSide: 0.1 };
+        }
+        if (!portraitRect) layoutPortrait(cw, ch);
+        return portraitRect;
+      }
+
+      // Sky gradient from the top of the page to the horizon, then fading to the page colour.
+      function drawSky(r, pos, cw, ch) {
+        const alpha = Math.min(1, Math.max(0, (pos - SKY_FROM) / (SKY_TO - SKY_FROM)));
+        if (alpha <= 0) return;
+        const imgTop = r.y + r.h * r.fadeTop;
+        const horizon = r.y + ((IMG_H * HORIZON - r.sy) / r.sh) * r.h;
+        const end = Math.min(ch, horizon + ch * 0.15);
+        const at = (y) => Math.min(1, Math.max(0, y / end));
+        const g = ctx.createLinearGradient(0, 0, 0, end);
+        g.addColorStop(0, SKY_TOP);
+        g.addColorStop(at(imgTop), SKY_LOW);
+        g.addColorStop(Math.max(at(imgTop), at(horizon)), SKY_LOW);
+        g.addColorStop(1, BG);
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, cw, end);
+        ctx.globalAlpha = 1;
+      }
+
+      const sharp = document.createElement("canvas");
+      const sctx = sharp.getContext("2d");
+
+      function draw(pos) {
+        const cw = canvas.width, ch = canvas.height;
+        const i = Math.floor(pos), frac = pos - i;
+        let a = images[i], b = images[i + 1];
+        if (!ready(a)) a = nearestLoaded(i);
+        if (!a) return false;
+        const blend = frac > 0.01 && ready(b) && a === images[i];
+
+        const r = frameRect(cw, ch);
+        sharp.width = Math.round(r.w);
+        sharp.height = Math.round(r.h);
+        sctx.globalCompositeOperation = "source-over";
+        sctx.globalAlpha = 1;
+        const sh = r.sh;
+        sctx.drawImage(a, 0, r.sy, IMG_W, sh, 0, 0, sharp.width, sharp.height);
+        if (blend) {             // crossfade to the next frame for smooth motion
+          sctx.globalAlpha = frac;
+          sctx.drawImage(b, 0, r.sy, IMG_W, sh, 0, 0, sharp.width, sharp.height);
+          sctx.globalAlpha = 1;
+        }
+
+        // Feather all four edges into the page background.
+        sctx.globalCompositeOperation = "destination-in";
+        const v = sctx.createLinearGradient(0, 0, 0, sharp.height);
+        v.addColorStop(0, "rgba(0,0,0,0)");
+        v.addColorStop(r.fadeTop, "rgba(0,0,0,1)");
+        v.addColorStop(0.8, "rgba(0,0,0,1)");
+        v.addColorStop(1, "rgba(0,0,0,0)");
+        sctx.fillStyle = v;
+        sctx.fillRect(0, 0, sharp.width, sharp.height);
+        const hz = sctx.createLinearGradient(0, 0, sharp.width, 0);
+        hz.addColorStop(0, "rgba(0,0,0,0)");
+        hz.addColorStop(r.fadeSide, "rgba(0,0,0,1)");
+        hz.addColorStop(1 - r.fadeSide, "rgba(0,0,0,1)");
+        hz.addColorStop(1, "rgba(0,0,0,0)");
+        sctx.fillStyle = hz;
+        sctx.fillRect(0, 0, sharp.width, sharp.height);
+        sctx.globalCompositeOperation = "source-over";
+
+        ctx.fillStyle = BG;
+        ctx.fillRect(0, 0, cw, ch);
+        drawSky(r, pos, cw, ch);
+        ctx.drawImage(sharp, r.x, r.y);
+        return a === images[i] && (frac <= 0.01 || blend);
+      }
+
+      function render() {
+        ticking = false;
+        const p = progress();
+        const pos = targetPos();
+        if (Math.abs(pos - drawnPos) > 0.005 || !drawnComplete) {
+          drawnComplete = draw(pos);
+          drawnPos = pos;
+        }
+        nav.classList.toggle("solid", scrolly.getBoundingClientRect().bottom <= nav.offsetHeight);
+        hint.style.opacity = p > 0.02 ? 0 : 1;
+        for (const c of captions) c.classList.toggle("active", p >= +c.dataset.from && p < +c.dataset.to);
+      }
+
+      function requestRender() {
+        if (!ticking) { ticking = true; requestAnimationFrame(render); }
+      }
+
+      function startIntro() {
+        if (introStarted || introPos === null) return;
+        introStarted = true;
+        if (reduceMotion) { introPos = null; return requestRender(); }
+        let t0 = null;
+        const step = (now) => {
+          if (introPos === null) return;              // cancelled by scrolling
+          if (t0 === null) t0 = now;
+          const t = Math.min(1, (now - t0) / INTRO_DURATION);
+          introPos = (1 - Math.pow(1 - t, 3)) * INTRO_END;
+          render();
+          if (t < 1) requestAnimationFrame(step); else { introPos = null; render(); }
+        };
+        requestAnimationFrame(step);
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(canvas.clientWidth * dpr);
+        canvas.height = Math.round(canvas.clientHeight * dpr);
+        portraitRect = null;
+        if (canvas.width / canvas.height < 1) layoutPortrait(canvas.width, canvas.height);
+        else stage.style.removeProperty("--cap-top");
+        drawnPos = -1;
+        render();
+      }
+
+      window.addEventListener("scroll", () => {
+        if (introPos !== null && progress() > 0) introPos = null;  // scrolling takes over
+        requestRender();
+      }, { passive: true });
+      window.addEventListener("resize", resize);
+      document.getElementById("year").textContent = new Date().getFullYear();
+      if (progress() > 0) introPos = null;   // opened part-way down: skip the intro
+      resize();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+# Source video (the site uses the extracted frames in /frames)
+*.mp4
+.DS_Store
+Thumbs.db
