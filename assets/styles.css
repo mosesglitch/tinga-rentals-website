@@ -110,16 +110,18 @@ button { font: inherit; cursor: pointer; color: inherit; background: none; borde
   height: 100vh; height: 100svh; min-height: 565px;
   background: var(--forest); color: white;
 }
-.photos, .photos img, .photos::after, #life {
+.photos, .photos img, .photos::after, #tractor-fx, #life {
   position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
 }
-.photos img {
+.photos :where(img, #tractor-fx) {
   object-fit: cover; object-position: 60% center; opacity: 0;
   transform: scale(1.045); transition: opacity .65s, transform 1.3s var(--ease);
 }
 .photos { overflow: hidden; }
-.photos img:last-child { object-position: 98% center; }
-.photos img.active { opacity: 1; transform: scale(1); }
+.photos img:last-of-type { object-position: 98% center; }
+/* The overlay shares field.webp's intrinsic size, crop and transition. */
+#tractor-fx { z-index: 1; }
+.photos img.active, .photos img:first-child.active ~ #tractor-fx { opacity: 1; transform: scale(1); }
 .photos::after {
   content: ""; inset: -1px; width: auto; height: auto;
   background: linear-gradient(90deg, #062116ed, #0b2c1bdb 20%, #102d2094 37%, #16190b14 63%, transparent 82%),
@@ -194,7 +196,7 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; }
   .hero-cta { margin-top: 1.3rem; }
   .hero-cta .btn { font-size: clamp(.76rem,3.32vw,.95rem); padding: 0 1.1em; }
   .photos { top: 40%; height: min(60%,116vw); }
-  .photos img { object-position: 78% 55%; }
+  .photos :where(img, #tractor-fx) { object-position: 78% 55%; }
   .photos img:nth-child(3) { object-position: 96% center; }
   .photos::after {
     background: linear-gradient(180deg, var(--forest) 0%, #102d20fa 6%, transparent 26%, transparent 71%, var(--forest) 100%);
@@ -247,12 +249,16 @@ h1, h2, h3 { font-family: var(--display); text-wrap: balance; }
 }
 
 @media (max-aspect-ratio: 3/2) and (min-aspect-ratio: 11/10) {
-  .photos img { object-position: 52% center; }
-  .photos img:last-child { object-position: 96% center; }
+  .photos :where(img, #tractor-fx) { object-position: 52% center; }
+  .photos img:last-of-type { object-position: 96% center; }
   .photos::after { background: linear-gradient(90deg,#07150ff2 0%,#07150fb8 34%,transparent 67%), linear-gradient(#070e09bd,transparent 25%,transparent 65%,#070e09dd); }
 }
 @media (min-aspect-ratio: 2/1) {
-  .photos img { object-position: 60% 35%; }
+  .photos :where(img, #tractor-fx) { object-position: 60% 35%; }
+}
+@media (min-aspect-ratio: 16/9) {
+  /* Leave the beacon below the fixed navigation in wide crops. */
+  .photos :where(img:first-child, #tractor-fx) { object-position: 60% 12%; }
 }
 @media (max-width: 740px) {
   .hero-cta .btn { gap: .45em; }
@@ -453,6 +459,6 @@ section.content#contact { padding-bottom: clamp(3rem, 7vw, 5rem); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .js .reveal { opacity: 1; translate: none; }
-  #life { display: none; }
+  #life, #tractor-fx { display: none; }
   .track { --drive: 1 !important; --turn: 0deg !important; }
 }

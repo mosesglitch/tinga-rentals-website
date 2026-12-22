@@ -86,6 +86,48 @@
     if (y < horizon) flock(e.clientX, y, e.clientX < life.width / 2 ? 1 : -1);
   });
 
+  // Draw in field.webp coordinates so the exhaust and beacon track the tractor.
+  const tractor = document.getElementById("tractor-fx").getContext("2d");
+  const plume = Array.from({ length: 32 }, (_, i) => ({
+    phase: i / 32, spread: rand(-1, 1), size: rand(.75, 1.35)
+  }));
+
+  function glow(x, y, radius, color, alpha) {
+    const g = tractor.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, color);
+    g.addColorStop(1, color + "00");
+    tractor.fillStyle = g;
+    tractor.globalAlpha = alpha;
+    tractor.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+  }
+
+  function tractorEffects(t) {
+    tractor.clearRect(680, 0, 710, 255);
+    // Exhaust leaves the angled pipe, rises and disperses in the breeze.
+    for (const puff of plume) {
+      const age = (t / 2.6 + puff.phase) % 1;
+      const drift = 22 * Math.sin(4 * age - 2 * t) + 28 * puff.spread;
+      const x = 962 - 112 * age + age * drift;
+      const y = 220 - 160 * age + 7 * age * Math.sin(8 * age + t * 3);
+      const radius = (8 + 44 * age) * puff.size;
+      const density = .21 * (1 - age) ** 1.65 * Math.min(1, age * 28);
+      glow(x, y, radius, "#383c3e", density);
+      glow(x + radius * .4, y - radius * .5, radius * .85, "#e1d9cb", density * .52);
+    }
+
+    // A bright core sweeps across the amber dome once per rotation.
+    const angle = 4 * t;
+    const pulse = Math.max(0, Math.cos(angle)) ** 4;
+    tractor.save();
+    tractor.globalCompositeOperation = "lighter";
+    tractor.translate(1281, 155);
+    glow(0, 0, 52, "#ff8500", .08 + .58 * pulse);
+    glow(6 * Math.sin(angle), 0, 13, "#ffd650", .15 + .85 * pulse);
+    tractor.scale(1, .09);
+    glow(0, 0, 73, "#ffae37", .4 * pulse);
+    tractor.restore();
+  }
+
   function float(ms) {
     animation = requestAnimationFrame(float);
     if (ms - last < 30) return;
@@ -93,6 +135,7 @@
     last = ms;
     const t = ms * .001;
     ctx.clearRect(0,0,life.width,life.height);
+    if (current === 0) tractorEffects(t);
     if (current !== 2) sky(t, dt);
     ctx.fillStyle = "#ffe395";
     for (const m of motes) {
