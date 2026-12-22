@@ -15,6 +15,7 @@
   // "Book now" links open WhatsApp with a message ready to fill in.
   document.querySelectorAll("[data-wa], [data-wa-text]").forEach((a) => {
     a.href = "waText" in a.dataset ? link(a.dataset.waText) : link(booking({ item: a.dataset.wa }));
+    if (a.dataset.wa) a.setAttribute("aria-label", "Book " + a.dataset.wa + " on WhatsApp");
     a.target = "_blank";
     a.rel = "noopener";
   });
@@ -50,6 +51,86 @@
 
   document.getElementById("year").textContent = today.getFullYear();
 
+  // Sales are separate from requests to hire equipment.
+  const dialog = document.getElementById("enquiry");
+  const trade = document.getElementById("trade");
+  const filters = [...document.querySelectorAll(".filters button")];
+  const cards = document.getElementById("machines");
+  const note = document.getElementById("sales-note");
+  const inventory = window.TINGA_MACHINES || [];
+  const categories = [
+    { model: "Tractor", photo: "assets/images/tractors.webp", hint: "Tell us the horsepower, drive type and attachments you need." },
+    { model: "Combine harvester", photo: "assets/images/harvest.webp", hint: "Ask about headers and capacity for your crop and acreage." },
+    { model: "Planter", photo: "assets/images/planting.webp", hint: "Compare row counts and spacing for your crop and tractor." },
+  ];
+  let filter = "", selling = false, selected = null;
+
+  function enquire(sell, machine) {
+    trade.reset();
+    selling = sell;
+    selected = machine;
+    const listing = !!machine?.condition;
+    document.getElementById("request-title").textContent = sell ? "Sell a machine" : "Buy a machine";
+    document.getElementById("more-label").textContent = sell ? "Machine details" : "What do you need?";
+    trade.model.value = machine?.model || "";
+    trade.model.readOnly = listing;
+    trade.condition.lastElementChild.disabled = sell;
+    trade.condition.value = sell ? "Used" : machine?.condition || filter || "New or used";
+    trade.condition.disabled = listing;
+    trade.details.placeholder = sell ? "Year, hours, condition and asking price" : "Size, features or budget";
+    dialog.showModal();
+  }
+  for (const id of ["offer", "hero-offer"]) {
+    document.getElementById(id).addEventListener("click", () => enquire(true));
+  }
+  document.getElementById("request").addEventListener("click", () => enquire(false));
+  dialog.querySelector(".close").addEventListener("click", () => dialog.close());
+  trade.addEventListener("submit", event => {
+    event.preventDefault();
+    const lines = [
+      selling ? "Hello TingA, I would like to sell a machine." : "Hello TingA, I am interested in buying a machine.",
+      "Machine: " + trade.model.value.trim(),
+      "Condition: " + trade.condition.value,
+      selected?.condition && selected.location && "Listed in: " + selected.location,
+      selected?.price && "Listed price: " + selected.price,
+      selected?.details && "Listing details: " + selected.details,
+      trade.place.value.trim() && "My location: " + trade.place.value.trim(),
+      trade.details.value.trim(),
+      selling ? "Can we discuss resale?" : "Please confirm price and availability.",
+    ];
+    window.open(link(lines.filter(Boolean).join("\n")), "_blank", "noopener");
+  });
+
+  function renderMachines() {
+    const matches = inventory.filter(m => !filter || m.condition === filter);
+    cards.replaceChildren();
+    note.textContent = matches.length
+      ? matches.length + (matches.length === 1 ? " listing" : " listings")
+      : (filter ? "No " + filter.toLowerCase() + " listings yet. " : "") +
+        "Request current options by category. Photos are illustrative.";
+    for (const m of matches.length ? matches : categories) {
+      const card = document.getElementById("machine").content.cloneNode(true);
+      const tag = m.condition || filter || "New or used";
+      card.querySelector("img").src = m.photo;
+      card.querySelector(".shot span").textContent = tag;
+      card.querySelector("h3").textContent = m.condition ? m.model : m.model + "s";
+      card.querySelector("p").textContent = m.condition
+        ? [m.location, m.details].filter(Boolean).join("\n")
+        : m.hint;
+      card.querySelector(".price").textContent = m.condition ? m.price || "Price on request" : "";
+      const button = card.querySelector("button");
+      button.setAttribute("aria-label", "Enquire about " + tag.toLowerCase() + " " + m.model);
+      button.addEventListener("click", () => enquire(false, m));
+      cards.append(card);
+    }
+  }
+  filters.forEach((button, index) => button.addEventListener("click", () => {
+    filter = index ? button.textContent : "";
+    filters.forEach(el => el.setAttribute("aria-pressed", el === button));
+    renderMachines();
+  }));
+  renderMachines();
+
   // Little tractors
   const tractor = document.getElementById("tractor");
   document.querySelectorAll("[data-tractor]").forEach((el) => el.append(tractor.content.cloneNode(true)));
@@ -65,6 +146,13 @@
   nav.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setMenu(false)));
   addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
 
+  document.addEventListener("click", e => {
+    if (!nav.contains(e.target)) setMenu(false);
+  });
+  nav.addEventListener("focusout", e => {
+    if (e.relatedTarget && !nav.contains(e.relatedTarget)) setMenu(false);
+  });
+
   // Scroll: progress bar, current section, and the tractor driving through the booking steps
   const bar = nav.querySelector(".progress");
   const links = [...nav.querySelectorAll('.nav-links a[href^="#"]')];
@@ -76,8 +164,9 @@
   function onScroll() {
     // keep the floating button out of the way where the page already offers WhatsApp
     const c = contact.getBoundingClientRect();
-    const overHero = innerHeight > innerWidth && scrolly.getBoundingClientRect().bottom > innerHeight * 0.9;
-    floating.classList.toggle("away", overHero || (c.top < innerHeight * 0.6 && c.bottom > innerHeight * 0.4));
+    const overHero = scrolly.getBoundingClientRect().bottom > innerHeight * 0.75;
+    nav.classList.toggle("solid", scrollY > 20);
+    floating.classList.toggle("away", overHero || c.top < innerHeight * 0.9);
     const max = document.documentElement.scrollHeight - innerHeight;
     bar.style.transform = `scaleX(${max > 0 ? scrollY / max : 0})`;
     for (const a of links) {
@@ -103,12 +192,12 @@
     let n = 0;
     for (const e of entries) {
       if (!e.isIntersecting) continue;
-      e.target.style.setProperty("--delay", `${n++ * 0.09}s`);
+      e.target.style.setProperty("--delay", `${Math.min(n++, 4) * 0.06}s`);
       e.target.classList.add("in");
       revealer.unobserve(e.target);
     }
   }, { rootMargin: "0px 0px -8% 0px" });
-  document.querySelectorAll("section.content > :not(.grid, .split, .track), .grid > *, .split > div:first-child, .stat")
+  document.querySelectorAll("section.content:not(#sales) > :not(.grid, .split, .track), .grid:not(#machines) > *, .split > div:first-child, .stat")
     .forEach((el) => { el.classList.add("reveal"); revealer.observe(el); });
 
   // Numbers count up the first time they are seen

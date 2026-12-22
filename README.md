@@ -1,38 +1,26 @@
-# Tinga Rentals Website
+# TingA Rentals
 
-Landing page for Tinga Rentals, which hires out tractors, ploughs and other farm equipment.
+Open `index.html` to view the site. It works without a build step. The rental planner, machine purchase enquiries and resale enquiries prepare separate WhatsApp messages. Customers review and send messages in WhatsApp.
 
-The hero plays a scroll-driven animation from the WebP frames in `frames/`: a tractor on white, then farmland and a sky appear around it as you scroll. The first frames autoplay on load. On top of it, a second canvas adds clouds, birds, pollen, exhaust smoke, the cab beacon and swaying grass (click the sky to send up birds).
+## Manage machines for sale
 
-Further down, the booking planner writes a WhatsApp message from the form; nothing is stored or sent by the site itself.
+1. Open `catalogue-editor.html` from the local project folder. This is a local editing tool. It does not need to be linked from the public site.
+2. Enter the make and model, new or used condition, location, specifications and a photo. Price is in Kenyan shillings. Leave the price blank to display “Price on request”.
+3. Choose **Add to catalogue**. Use **Edit** to update a machine or **Remove** for sold equipment.
+4. Choose **Save catalogue** and select this site's existing `assets/machines.js` in a browser that supports direct file saving. If unavailable, choose **Download file** and replace `assets/machines.js` with the download. Keep the exact filename. Make a backup of the old file if you need to recover previous stock.
+5. Refresh `index.html#sales` to check the listings. Reload the editor after replacing the file outside the editor.
+
+The photo is resized in the browser and included in the exported catalogue. Unsaved edits live only in the editor tab. Use only public listing data. If no listings match a filter, visitors can request options by category. The category photos are illustrative.
+
+## Publish
+
+Deploy `index.html`, `assets/` and `frames/` together. For later stock-only updates, publish the changed `assets/machines.js` and refresh any site cache. The editor cannot change a hosted website directly. Customer offers go to TingA on WhatsApp for review and never create a listing automatically.
 
 ## Files
 
-- `index.html`: page content
-- `assets/styles.css`: all styling
-- `assets/hero.js`: frame animation and the ambient layer
-- `assets/site.js`: WhatsApp links, planner, menu and scroll effects
-- `assets/venom.js`: the tendrils that pull the mouse to the top Book now button (`REACH` and `PULL` set how strong it is)
-
-Fonts (Bricolage Grotesque and Figtree) load from Google Fonts, with system fonts as the fallback.
-
-## Run locally
-
-Open `index.html` in a browser, or serve the folder:
-
-```
-python -m http.server 8000
-```
-
-## Settings
-
-In `assets/hero.js`:
-
-- `KEYS`: which frame shows at which point of the scroll
-- `INTRO_DURATION`: length of the autoplay intro, in milliseconds
-- `SKY_TOP` / `SKY_LOW`: sky gradient colours
-- `PORTRAIT`: crop, zoom and spacing of the image on phones
-
-The WhatsApp number is `WA_NUMBER` in `assets/site.js` (the phone numbers shown on the page are in `index.html`).
-
-Scroll length is set by `height` on `.scrolly` in `assets/styles.css` (400vh desktop, 225vh on portrait screens).
+- `assets/site.js` handles navigation, rental bookings, the sales catalogue and WhatsApp enquiries. Update `WA_NUMBER` here and the contact links in `index.html` if the business number changes.
+- `assets/editor.js` runs the local catalogue editor.
+- `assets/hero.js` handles the opening scenes, dust, birds and the original tractor animation in About.
+- `assets/styles.css` includes responsive layouts and reduced-motion styles.
+- `assets/images/field.webp`, `harvest.webp` and `purchase.webp` are AI-generated illustrations.
+- `assets/fonts/` includes Sora and Manrope with their Open Font Licenses.

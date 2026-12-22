@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Sales catalogue | TingA Rentals</title>
+  <link rel="icon" href="assets/tractor.svg" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <style>
+    body { background: #f3f6ee; }
+    header { background: #102d20; padding: 1rem var(--gutter); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    main { max-width: 1180px; margin: auto; padding: 3rem 5%; }
+    .intro { margin: .8rem 0 2rem; max-width: 50rem; }
+    .workspace { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem; align-items: start; }
+    .panel { padding: clamp(1.25rem,3vw,2rem); background: white; border-radius: 18px; border: 1px solid var(--line); min-width: 0; }
+    #rows { margin: 1rem 0; }
+    .row { display: grid; grid-template-columns: 72px 1fr; gap: 1rem; align-items: center; padding-block: .8rem; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+    .row img { border-radius: 9px; width: 100%; height: 64px; object-fit: cover; }
+    .row button { text-decoration: underline; margin-right: 1rem; font-weight: 700; }
+    #image { max-height: 145px; max-width: 100%; margin-top: .8rem; border-radius: 10px; }
+    #status { margin-block: 1rem; color: var(--green-dark); font-weight: 700; }
+    .actions { margin-top: 1rem; }
+    .btn { font-size: .9rem; }
+    button:disabled { opacity: .55; cursor: default; }
+    @media(max-width:870px) { .workspace { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo" href="index.html"><img src="assets/tractor.svg" width="52" height="42" alt="" /><span>TingA <b>Rentals</b></span></a>
+    <a href="index.html#sales" target="_blank" rel="noopener" class="btn">View sales page ↗</a>
+  </header>
+  <main>
+    <div class="section-eyebrow">Local editor</div>
+    <h1>Sales catalogue</h1>
+    <p class="intro">Add or edit machines here, then save the catalogue to update your local site. Only include photos and details you want customers to see.</p>
+    <div class="workspace">
+      <form class="panel" id="listing">
+        <h2 id="heading">Add a machine</h2>
+        <div class="fields">
+          <label class="wide">Make and model<input name="model" maxlength="100" required placeholder="e.g. Massey Ferguson 375" /></label>
+          <label>Condition<select name="condition"><option>New</option><option>Used</option></select></label>
+          <label>Price in KSh (optional)<input name="price" type="number" min="1" step="1" max="9999999999" placeholder="Price on request" /></label>
+          <label class="wide">Town or county<input name="location" maxlength="90" placeholder="e.g. Eldoret" required /></label>
+          <label class="wide">Specifications and condition<textarea name="details" maxlength="400" placeholder="Year, horsepower, hours, attachments and service history" rows="4"></textarea></label>
+          <label class="wide">Machine photo<input type="file" name="picture" accept="image/jpeg,image/png,image/webp" required /></label>
+        </div>
+        <img alt="Selected machine" id="image" hidden />
+        <div class="actions">
+          <button class="btn primary" id="add" type="submit">Add to catalogue</button>
+          <button class="book" id="cancel" type="button">Clear form</button>
+        </div>
+      </form>
+      <section class="panel">
+        <h2>Your listings</h2>
+        <div id="rows"></div>
+        <p id="status" role="status"></p>
+        <p>For direct saving, choose the existing <b>machines.js</b> in this site's <b>assets</b> folder. Or download the file and replace <b>assets/machines.js</b> yourself. Refresh the sales page to see your changes.</p>
+        <div class="actions">
+          <button class="btn primary" id="save">Save catalogue</button>
+          <button class="btn outline" id="download">Download file</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="assets/machines.js"></script>
+  <script src="assets/editor.js"></script>
+</body>
+</html>
