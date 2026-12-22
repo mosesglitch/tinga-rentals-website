@@ -9,246 +9,25 @@
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png" />
   <link rel="apple-touch-icon" href="assets/icon-180.png" />
   <link rel="preload" as="image" href="frames/frame_0001.webp" />
-  <style>
-    :root {
-      --bg: #fdfdfd;          /* matches the video's white background */
-      --fg: #1b261a;
-      --muted: #5d6a58;
-      --green: #27a156;       /* TingA brand green (from the logo) */
-      --green-dark: #1c7a40;  /* darker shade for buttons and small text (readable contrast) */
-      --yellow: #f2c200;
-      --soil: #6b3f22;
-      --line: rgba(27,38,26,.1);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      background: var(--bg);
-      color: var(--fg);
-      font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ---------- Nav ---------- */
-    .nav {
-      position: fixed; inset: 0 0 auto 0; z-index: 20; height: 64px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 clamp(1.25rem, 4vw, 3rem);
-      transition: background .3s, box-shadow .3s;
-    }
-    .nav.solid {
-      background: rgba(253,253,253,.94);
-      box-shadow: 0 1px 0 var(--line);
-      -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-    }
-    .logo { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--fg); }
-    .logo img { height: 58px; width: auto; display: block; }
-    .logo span { font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: .85rem; }
-    @media (max-width: 420px) { .logo span { display: none; } }
-    .nav-links { display: flex; align-items: center; gap: clamp(1rem, 2.5vw, 2rem); }
-    .nav-links a:not(.cta) { color: var(--fg); text-decoration: none; font-size: .9rem; opacity: .75; }
-    .nav-links a:not(.cta):hover { opacity: 1; color: var(--green); }
-    @media (max-width: 640px) { .nav-links a:not(.cta) { display: none; } }
-    .nav a.cta {
-      color: #fff; background: var(--green-dark); text-decoration: none;
-      font-weight: 600; font-size: .9rem; padding: .6rem 1.1rem; border-radius: 999px;
-    }
-    .nav a.cta:hover { background: #156333; }
-
-    /* ---------- Scroll animation ---------- */
-    .scrolly { position: relative; height: 400vh; }
-    @media (orientation: portrait) { .scrolly { height: 225vh; } }
-    .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
-    #frames { display: block; width: 100%; height: 100%; }
-
-    .caption {
-      position: absolute; left: clamp(1.25rem, 6vw, 5rem); top: 50%;
-      max-width: min(34rem, 40vw);
-      opacity: 0; transform: translateY(calc(-50% + 24px));
-      transition: opacity .5s ease, transform .5s ease;
-      pointer-events: none;
-    }
-    .caption.active { opacity: 1; transform: translateY(-50%); }
-    .eyebrow {
-      color: var(--green-dark); font-size: .8rem; font-weight: 700;
-      letter-spacing: .2em; text-transform: uppercase; margin-bottom: .75rem;
-    }
-    .caption h1, .caption h2 {
-      font-size: clamp(2rem, 4.6vw, 4rem); line-height: 1.04; font-weight: 800; letter-spacing: -.02em;
-    }
-    .caption h1 em, .caption h2 em { font-style: normal; color: var(--green); }
-    .hero-cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
-    .hero-cta a {
-      text-decoration: none; font-weight: 600; font-size: .95rem; padding: .8rem 1.3rem; border-radius: 999px;
-      border: 1px solid var(--line); color: var(--fg); background: #fff;
-    }
-    .hero-cta a.primary { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
-    .caption.active .hero-cta { pointer-events: auto; }
-    .caption p { margin-top: 1rem; color: var(--muted); font-size: clamp(1rem, 1.3vw, 1.15rem); line-height: 1.55; }
-
-    /* Portrait: video at the top, caption underneath */
-    @media (orientation: portrait) {
-      .caption {
-        top: var(--cap-top, auto); bottom: auto; right: clamp(1.25rem, 6vw, 5rem);
-        max-width: 34rem; transform: translateY(24px);
-      }
-      .caption.active { transform: none; }
-      .caption h1, .caption h2 { font-size: clamp(2.1rem, 9.5vw, 3.4rem); }
-      .caption p { margin-top: .7rem; font-size: 1.02rem; }
-      .hero-cta { margin-top: 1.25rem; }
-      .scroll-hint { display: none; }
-      .loader { bottom: auto; top: 70px; }
-    }
-
-    .scroll-hint, .loader {
-      position: absolute; left: 50%; transform: translateX(-50%);
-      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
-      transition: opacity .3s;
-    }
-    .scroll-hint { bottom: 1.25rem; }
-    .loader { bottom: 2.75rem; }
-    .loader.done { opacity: 0; }
-
-    /* ---------- Sections ---------- */
-    section.content {
-      padding: clamp(4rem, 10vw, 8rem) clamp(1.25rem, 6vw, 5rem);
-      max-width: 72rem; margin: 0 auto;
-    }
-    section.content h2 { font-size: clamp(1.8rem, 3.5vw, 2.75rem); font-weight: 800; letter-spacing: -.01em; }
-    section.content > p { color: var(--muted); margin-top: 1rem; max-width: 40rem; line-height: 1.6; }
-    .grid { display: grid; gap: 1.25rem; margin-top: 3rem; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
-    .card {
-      border: 1px solid var(--line); border-radius: 14px; padding: 1.75rem; background: #fff;
-      box-shadow: 0 1px 2px rgba(27,38,26,.04), 0 8px 24px rgba(27,38,26,.05);
-    }
-    .card h3 { font-size: 1.15rem; margin-bottom: .6rem; }
-    .card p { color: var(--muted); line-height: 1.55; font-size: .95rem; }
-    .card p a { color: var(--green-dark); font-weight: 600; text-decoration: none; white-space: nowrap; }
-    .card .tag {
-      display: inline-block; font-size: .7rem; font-weight: 700; letter-spacing: .15em; text-transform: uppercase;
-      color: var(--green); margin-bottom: .9rem;
-    }
-    .card.more { background: none; box-shadow: none; border-style: dashed; display: flex; flex-direction: column; justify-content: center; }
-    .card.more a { color: var(--green); font-weight: 600; text-decoration: none; margin-top: 1rem; }
-
-    .steps { counter-reset: step; }
-    .steps .card h3::before {
-      counter-increment: step; content: counter(step, decimal-leading-zero);
-      display: block; color: var(--soil); font-size: .8rem; letter-spacing: .15em; margin-bottom: .6rem;
-    }
-
-    #contact { text-align: left; }
-    .contact { margin-top: 2.5rem; display: flex; flex-wrap: wrap; gap: 1rem; }
-    .btn {
-      display: inline-flex; align-items: center; text-decoration: none; font-weight: 600;
-      padding: .9rem 1.4rem; border-radius: 999px; border: 1px solid var(--line); color: var(--fg); background: #fff;
-    }
-    .btn.primary { background: var(--green-dark); border-color: var(--green-dark); color: #fff; }
-    .btn:hover { filter: brightness(.96); }
-
-    .section-eyebrow { color: var(--green-dark); font-size: .8rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin-bottom: .75rem; }
-    section.content .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
-
-    /* Implements */
-    .implements { grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
-    .implement { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-    .implement img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #eef2ec; }
-    .implement .body { padding: 1.4rem 1.5rem 1.5rem; display: flex; flex-direction: column; flex: 1; }
-    .implement .body p { flex: 1; }
-    .implement a.book { margin-top: 1.1rem; color: var(--green-dark); font-weight: 700; text-decoration: none; font-size: .95rem; }
-    .implement a.book:hover { text-decoration: underline; }
-
-    /* Who it's for + stats */
-    .split { display: grid; gap: clamp(2rem, 5vw, 4rem); grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); align-items: start; margin-top: 1rem; }
-    .split p { color: var(--muted); line-height: 1.65; margin-top: 1rem; }
-    .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.5rem; list-style: none; }
-    .chips li { background: #eef6f0; color: var(--green-dark); border-radius: 999px; padding: .45rem .9rem; font-size: .88rem; font-weight: 600; }
-    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-    .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 1.4rem; }
-    .stat b { display: block; font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-weight: 800; color: var(--green-dark); letter-spacing: -.02em; }
-    .stat span { color: var(--muted); font-size: .9rem; }
-    .about-note { margin-top: 1.25rem; font-size: .92rem; color: var(--muted); line-height: 1.6; }
-
-    /* Testimonials */
-    .quotes { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
-    .quote blockquote { font-size: 1.05rem; line-height: 1.55; color: var(--fg); }
-    .quote blockquote::before { content: "\201C"; display: block; font-size: 3rem; line-height: .8; color: var(--green); font-weight: 800; }
-    .quote figcaption { margin-top: 1.1rem; font-size: .85rem; color: var(--muted); }
-    .quote figcaption b { display: block; color: var(--fg); letter-spacing: .06em; text-transform: uppercase; font-size: .8rem; }
-
-    /* More services */
-    .services { grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
-
-    /* Contact call-to-action */
-    .cta-panel {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem;
-      background: linear-gradient(135deg, #eaf6ee, #f6fbf7); border: 1px solid #d5eadb; border-radius: 22px;
-      padding: clamp(2rem, 5vw, 3.5rem);
-    }
-    .cta-panel p { color: var(--muted); margin-top: .9rem; max-width: 34rem; line-height: 1.6; }
-    .cta-panel .actions { margin-top: 0; }
-    .btn svg { width: 1.2em; height: 1.2em; margin-right: .55rem; flex: none; }
-    .btn.wa { background: #25d366; border-color: #25d366; color: #0b2e17; }
-
-    /* Footer */
-    .site-footer { background: #0f2a1a; color: #c9dccf; }
-    section.content#contact { padding-bottom: clamp(3rem, 7vw, 5rem); }
-    .footer-inner {
-      max-width: 72rem; margin: 0 auto; padding: clamp(3rem, 7vw, 4.5rem) clamp(1.25rem, 6vw, 5rem) 2.5rem;
-      display: grid; gap: 2.5rem 2rem; grid-template-columns: 1.4fr repeat(3, 1fr);
-    }
-    @media (max-width: 860px) { .footer-inner { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 520px) { .footer-inner { grid-template-columns: 1fr; } }
-    .footer-logo { display: inline-block; background: #fff; border-radius: 14px; padding: .55rem .8rem; }
-    .footer-logo img { height: 60px; width: auto; display: block; }
-    .footer-brand p { margin: 1.1rem 0 0; line-height: 1.6; max-width: 20rem; font-size: .95rem; }
-    .footer-col { display: flex; flex-direction: column; gap: .65rem; font-size: .95rem; }
-    .footer-col h3 { color: #fff; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; margin-bottom: .35rem; }
-    .footer-col a { color: #c9dccf; text-decoration: none; }
-    .footer-col a:hover { color: #fff; }
-    .footer-col address { font-style: normal; line-height: 1.6; margin-top: .35rem; font-size: .9rem; }
-    .footer-bottom {
-      width: calc(min(72rem, 100%) - 2 * clamp(1.25rem, 6vw, 5rem)); margin: 0 auto; padding: 1.4rem 0 5.5rem;
-      border-top: 1px solid rgba(255,255,255,.12);
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.5rem; font-size: .85rem;
-    }
-    .footer-bottom .socials { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-    .footer-bottom a { color: #c9dccf; text-decoration: none; }
-    .footer-bottom a:hover { color: #fff; }
-
-    /* Floating WhatsApp button */
-    .wa-float {
-      position: fixed; right: clamp(.9rem, 2.5vw, 1.5rem); bottom: clamp(.9rem, 2.5vw, 1.5rem); z-index: 30;
-      display: inline-flex; align-items: center; gap: .55rem;
-      background: #25d366; color: #0b2e17; text-decoration: none; font-weight: 700; font-size: .95rem;
-      padding: .8rem 1.2rem .8rem 1rem; border-radius: 999px;
-      box-shadow: 0 6px 20px rgba(11,46,23,.25), 0 2px 6px rgba(11,46,23,.15);
-      transition: transform .2s ease, box-shadow .2s ease;
-    }
-    .wa-float:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(11,46,23,.3); }
-    .wa-float svg { width: 1.6rem; height: 1.6rem; flex: none; }
-    .wa-float .short { display: none; }
-    @media (max-width: 640px) {
-      .wa-float { font-size: .9rem; padding: .7rem 1rem .7rem .85rem; }
-      .wa-float .long { display: none; }
-      .wa-float .short { display: inline; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .caption { transition: none; }
-    }
-  </style>
+  <meta name="theme-color" content="#a9cbeb" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..800&display=swap" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <header class="nav">
     <a class="logo" href="#" aria-label="TingA Rentals home"><img src="assets/logo.svg" alt="TingA" width="64" height="50" /><span>Rentals</span></a>
-    <nav class="nav-links">
+    <button class="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+    <nav class="nav-links" id="menu">
       <a href="#implements">Implements</a>
       <a href="#about">About</a>
+      <a href="#how">How to book</a>
       <a href="#contact">Contact</a>
       <a class="cta" href="https://wa.me/254712700283" data-wa="">Book now</a>
     </nav>
+    <span class="progress" aria-hidden="true"></span>
   </header>
 
   <!-- Scroll-driven frame animation -->
@@ -258,7 +37,7 @@
 
       <div class="caption" data-from="0" data-to="0.27">
         <div class="eyebrow">Farm equipment rentals</div>
-        <h1>Time to<br /><em>mechanize</em>.</h1>
+        <h1>Time to<br /><em class="swash">mechanize<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 17C70 6 180 3 296 12"/></svg></em>.</h1>
         <p>Affordable tractors and farm implements for hire, for individual farmers and groups.</p>
         <div class="hero-cta">
           <a class="primary" href="https://wa.me/254712700283" data-wa="">Book now</a>
@@ -279,10 +58,16 @@
         <p>Register with TingA as an individual or a group and get the opportunity to rent, lease or own a tractor.</p>
       </div>
 
+      <canvas id="life" aria-hidden="true"></canvas>
+
       <div class="loader" id="loader">Loading 0%</div>
-      <div class="scroll-hint" id="scroll-hint">Scroll &darr;</div>
+      <div class="scroll-hint" id="scroll-hint"><span></span>Scroll</div>
     </div>
   </section>
+
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track"><div><span>Ploughing</span><span>Harrowing</span><span>Planting &amp; Seeding</span><span>Spraying</span><span>Harvesting</span><span>Tractors</span><span>Truckshare</span><span>Super Grocer</span></div><div><span>Ploughing</span><span>Harrowing</span><span>Planting &amp; Seeding</span><span>Spraying</span><span>Harvesting</span><span>Tractors</span><span>Truckshare</span><span>Super Grocer</span></div></div>
+  </div>
 
   <section class="content" id="implements">
     <div class="section-eyebrow">Farm implements</div>
@@ -290,7 +75,7 @@
     <p>Our wide range of farm mechanization equipment covers pre-cultivation, land preparation, crop establishment, crop management and harvesting.</p>
     <div class="grid implements">
       <article class="card implement">
-        <img src="assets/images/ploughing.webp" alt="A tractor ploughing a field with a disc plough" width="400" height="225" loading="lazy" />
+        <div class="shot"><img src="assets/images/ploughing.webp" alt="A tractor ploughing a field with a disc plough" width="400" height="225" loading="lazy" /><span>Land preparation</span></div>
         <div class="body">
           <h3>Ploughing</h3>
           <p>Turns over the upper layer of soil, bringing fresh nutrients to the surface while burying weeds and the remains of previous crops. It also aerates the soil and helps it hold moisture.</p>
@@ -298,7 +83,7 @@
         </div>
       </article>
       <article class="card implement">
-        <img src="assets/images/harrowing.webp" alt="A disc harrow behind a tractor in a field" width="400" height="225" loading="lazy" />
+        <div class="shot"><img src="assets/images/harrowing.webp" alt="A disc harrow behind a tractor in a field" width="400" height="225" loading="lazy" /><span>Land preparation</span></div>
         <div class="body">
           <h3>Harrowing</h3>
           <p>Breaks up lumps of soil for a finer finish and a good tilth for the seedbed. Usually the second step in field preparation, it protects the soil from drying out and improves air and water penetration.</p>
@@ -306,7 +91,7 @@
         </div>
       </article>
       <article class="card implement">
-        <img src="assets/images/planting.webp" alt="A wide multi-row planter in a field" width="400" height="225" loading="lazy" />
+        <div class="shot"><img src="assets/images/planting.webp" alt="A wide multi-row planter in a field" width="400" height="225" loading="lazy" /><span>Crop establishment</span></div>
         <div class="body">
           <h3>Planting &amp; Seeding</h3>
           <p>Seeders place seed in the ground, increasing productivity and reducing labour costs. They range from simple broadcast seeders to air drills.</p>
@@ -314,7 +99,7 @@
         </div>
       </article>
       <article class="card implement">
-        <img src="assets/images/spraying.webp" alt="A tractor with a boom sprayer spraying a green field" width="400" height="225" loading="lazy" />
+        <div class="shot"><img src="assets/images/spraying.webp" alt="A tractor with a boom sprayer spraying a green field" width="400" height="225" loading="lazy" /><span>Crop management</span></div>
         <div class="body">
           <h3>Spraying</h3>
           <p>Boom sprayers apply pesticides and fertilizers to crops. Proper spraying reduces crop disease and pests, improving crop quality and yield.</p>
@@ -322,7 +107,7 @@
         </div>
       </article>
       <article class="card implement">
-        <img src="assets/images/tractors.webp" alt="A large green farm tractor" width="400" height="225" loading="lazy" />
+        <div class="shot"><img src="assets/images/tractors.webp" alt="A large green farm tractor" width="400" height="225" loading="lazy" /><span>Power &amp; hauling</span></div>
         <div class="body">
           <h3>Tractors</h3>
           <p>The power behind ploughing, harrowing, planting, spraying, fertilizing, harvesting and hauling, in a range of sizes and power for every farming process.</p>
@@ -330,7 +115,7 @@
         </div>
       </article>
       <article class="card implement">
-        <img src="assets/images/harvesting.webp" alt="A combine harvester in a wheat field" width="400" height="225" loading="lazy" />
+        <div class="shot"><img src="assets/images/harvesting.webp" alt="A combine harvester in a wheat field" width="400" height="225" loading="lazy" /><span>Harvesting</span></div>
         <div class="body">
           <h3>Harvesting</h3>
           <p>Combine harvesters cut, thresh and clean grain crops in one operation, providing the power and technology to raise farm productivity.</p>
@@ -340,6 +125,7 @@
     </div>
   </section>
 
+  <div class="band">
   <section class="content" id="about">
     <div class="section-eyebrow">Who we serve</div>
     <h2>Built for farming communities</h2>
@@ -354,17 +140,20 @@
         <p class="about-note">Established in 2017, TingA is a product of Quipbank Trust Limited, a subsidiary of Vehicle and Equipment Leasing Limited (VAELL). Our Quipbank centres cover Kenya, Uganda and Tanzania.</p>
       </div>
       <div class="stats">
-        <div class="stat"><b>6,000+</b><span>Smallholder farmers trained</span></div>
-        <div class="stat"><b>2,500</b><span>Mechanization-impacted farmers</span></div>
-        <div class="stat"><b>15,000+</b><span>Acres cultivated</span></div>
-        <div class="stat"><b>500</b><span>Jobs created</span></div>
+        <div class="stat"><b data-count>6,000+</b><span>Smallholder farmers trained</span></div>
+        <div class="stat"><b data-count>2,500</b><span>Mechanization-impacted farmers</span></div>
+        <div class="stat"><b data-count>15,000+</b><span>Acres cultivated</span></div>
+        <div class="stat"><b data-count>500</b><span>Jobs created</span></div>
       </div>
     </div>
   </section>
 
+  </div>
+
   <section class="content" id="how">
     <div class="section-eyebrow">Simple booking process</div>
     <h2>How to book</h2>
+    <div class="track" aria-hidden="true"><div class="furrow"></div><div class="rig" data-tractor></div></div>
     <div class="grid steps">
       <div class="card"><h3>Choose your implement</h3><p>Pick the equipment you need for ploughing, harrowing, planting, spraying or harvesting.</p></div>
       <div class="card"><h3>Send a booking request</h3><p>Tap <strong>Book now</strong> to send us your details on WhatsApp, or call <a href="tel:+254712700283">0712 700 283</a>.</p></div>
@@ -400,7 +189,7 @@
     <h2>From the field to the market</h2>
     <div class="grid services">
       <article class="card implement">
-        <img src="assets/images/truckshare.webp" alt="A TingA Truckshare delivery truck" width="400" height="225" loading="lazy" />
+        <div class="shot"><img src="assets/images/truckshare.webp" alt="A TingA Truckshare delivery truck" width="400" height="225" loading="lazy" /></div>
         <div class="body">
           <h3>Truckshare</h3>
           <p>Affordable transport for your produce: book only the truck space you need, and we deliver to your nearest collection point.</p>
@@ -408,7 +197,7 @@
         </div>
       </article>
       <article class="card implement">
-        <img src="assets/images/super-grocer.webp" alt="Farm workers harvesting a crop" width="400" height="225" loading="lazy" />
+        <div class="shot"><img src="assets/images/super-grocer.webp" alt="Farm workers harvesting a crop" width="400" height="225" loading="lazy" /></div>
         <div class="body">
           <h3>Super Grocer</h3>
           <p>We link farmers to off-takers to reduce post-harvest losses, part of Self Help Africa&rsquo;s AgriFi Kenya Challenge.</p>
@@ -420,17 +209,46 @@
 
   <section class="content" id="contact">
     <div class="cta-panel">
-      <div>
+      <div class="cta-head">
         <div class="section-eyebrow">Book your equipment</div>
         <h2>Ready to mechanize your farm?</h2>
-        <p>Send us your details on WhatsApp and we'll get back to you with availability and a quote.</p>
+        <p>Pick what you need and we'll write the WhatsApp message for you. Send it, and we'll get back to you with availability and a quote.</p>
       </div>
-      <div class="actions">
-        <a class="btn wa" href="https://wa.me/254712700283" data-wa=""><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Book on WhatsApp</a>
-        <a class="btn" href="tel:+254712700283">Call 0712 700 283</a>
+      <form class="planner" id="planner" onsubmit="return false">
+        <fieldset>
+          <legend>What do you need?</legend>
+          <div class="picks">
+            <label><input type="checkbox" name="item" value="Ploughing" /><span>Ploughing</span></label><label><input type="checkbox" name="item" value="Harrowing" /><span>Harrowing</span></label><label><input type="checkbox" name="item" value="Planting &amp; Seeding" /><span>Planting &amp; Seeding</span></label><label><input type="checkbox" name="item" value="Spraying" /><span>Spraying</span></label><label><input type="checkbox" name="item" value="Harvesting" /><span>Harvesting</span></label><label><input type="checkbox" name="item" value="Tractors" /><span>Tractors</span></label>
+          </div>
+        </fieldset>
+        <div class="fields">
+          <label>Farm size (acres)<input name="acres" type="number" min="0" step="any" inputmode="decimal" placeholder="e.g. 5" /></label>
+          <label>Preferred date<input name="date" type="date" /></label>
+          <label>County / town<input name="place" type="text" autocomplete="address-level2" placeholder="e.g. Nakuru" /></label>
+          <label>Your name<input name="who" type="text" autocomplete="name" placeholder="Name" /></label>
+        </div>
+      </form>
+      <div class="phone">
+        <div class="phone-head"><img src="assets/icon-32.png" alt="" width="32" height="32" /><span><b>TingA Rentals</b>0712 700 283</span></div>
+        <div class="bubble" id="preview" aria-live="polite"></div>
+        <div class="actions">
+          <a class="btn wa" id="send" href="https://wa.me/254712700283" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>Send on WhatsApp</a>
+          <a class="btn" href="tel:+254712700283">Call 0712 700 283</a>
+        </div>
       </div>
     </div>
   </section>
+
+  <div class="countryside" aria-hidden="true">
+    <div class="sun"></div>
+    <svg class="hills" viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <path fill="#cfe6c4" d="M0 130C180 60 330 70 500 118S850 150 1040 80s300-40 400-6V220H0Z"/>
+      <path fill="#8fc46a" d="M0 158c160-52 340-40 520 4s330 22 480-22 300-24 440 6v74H0Z"/>
+      <path fill="#4f9a3a" d="M0 186c220-34 420-6 640 8s520-42 800-6v32H0Z"/>
+    </svg>
+    <div class="rig driver" data-tractor></div>
+    <svg class="ground" viewBox="0 0 1440 40" preserveAspectRatio="none"><path fill="#0f2a1a" d="M0 22c260-20 500-8 720-2s480-16 720-2v22H0Z"/></svg>
+  </div>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -478,258 +296,24 @@
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg><span class="long">Chat with us on WhatsApp</span><span class="short">Chat with us</span>
   </a>
 
-  <script>
-    // WhatsApp links: "Book now" buttons open WhatsApp with a booking message ready to fill in.
-    (() => {
-      const WA_NUMBER = "254712700283";   // 0712 700 283
-      const link = (text) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`;
-      const booking = (item) => [
-        item ? `Hello TingA, I would like to book: ${item}.` : "Hello TingA, I would like to book farm equipment.",
-        "",
-        ...(item ? [] : ["Equipment needed: "]),
-        "Name: ",
-        "Location (county / town): ",
-        "Farm size (acres): ",
-        "Preferred date: ",
-      ].join("\n");
-      document.querySelectorAll("[data-wa], [data-wa-text]").forEach((a) => {
-        a.href = "waText" in a.dataset ? link(a.dataset.waText) : link(booking(a.dataset.wa));
-        a.target = "_blank";
-        a.rel = "noopener";
-      });
-    })();
-  </script>
+  <template id="tractor">
+    <svg viewBox="0 0 132 88">
+      <g class="smoke"><circle cx="88" cy="14" r="4"/><circle cx="88" cy="14" r="4"/><circle cx="88" cy="14" r="4"/></g>
+      <g class="chassis">
+        <path fill="none" stroke="#c8332b" stroke-width="5" stroke-linecap="round" d="M20 62H6l-3 16"/>
+        <path fill="#2c332b" d="M86 18h5v26h-5z"/>
+        <path fill="none" stroke="#1d5c31" stroke-width="5" d="M31 44V12h38l8 32"/>
+        <path fill="#cfe8f5" d="M34 15h32l7 29H34z"/>
+        <path fill="#1d5c31" d="M26 7h48v7H26z"/>
+        <path fill="#27a156" d="M28 42h54l38 6v20H52z"/>
+        <path fill="#1c7a40" d="M13 52a26 26 0 0 1 46-2l-6 6a19 19 0 0 0-33 2z"/>
+      </g>
+      <g class="wheel" style="transform-origin:36px 64px"><circle cx="36" cy="64" r="22" fill="#20241f"/><circle cx="36" cy="64" r="11" fill="#f2c200"/><path stroke="#8a6d00" stroke-width="3" d="M36 54v20M26 64h20"/></g>
+      <g class="wheel" style="transform-origin:104px 72px"><circle cx="104" cy="72" r="14" fill="#20241f"/><circle cx="104" cy="72" r="7" fill="#f2c200"/><path stroke="#8a6d00" stroke-width="2.5" d="M104 66v12M98 72h12"/></g>
+    </svg>
+  </template>
 
-  <script>
-    (() => {
-      // 41 WebP frames picked from the video's 73: every 2nd frame where the scene barely
-      // changes, every frame while the farmland appears (crossfading fills the gaps).
-      const FRAME_COUNT = 41;
-      const IMG_W = 852, IMG_H = 1064;  // video frame size (portrait, ~4:5)
-      const BG = "#fdfdfd";              // page background, matches the video's white
-      const framePath = (i) => `frames/frame_${String(i).padStart(4, "0")}.webp`;
-
-      // Intro: frames 1-24 (index 0-23) autoplay on load: the tractor on white, then the
-      // farmland and sky appear around it (frames 13-18). Scrolling then continues from there.
-      const INTRO_END = 23;
-      const INTRO_DURATION = 2600;  // ms
-
-      // Scroll progress -> frame position, after the intro.
-      const KEYS = [
-        [0.00, INTRO_END],  // where the intro stops
-        [1.00, 40],         // farm scene settles
-      ];
-
-      const canvas = document.getElementById("frames");
-      const ctx = canvas.getContext("2d");
-      const scrolly = document.getElementById("scrolly");
-      const loader = document.getElementById("loader");
-      const hint = document.getElementById("scroll-hint");
-      const nav = document.querySelector(".nav");
-
-      // Sky: the video's sky is pale and fades to white near the top of the frame. The white
-      // part is cropped off and a sky gradient is painted from the top of the page down to the
-      // horizon instead. It fades in with the farmland (frames 12-16).
-      const SKY_TOP = "#a9cbeb";     // top of the page
-      const SKY_LOW = "#e6eff9";     // matches the video's sky just above the hills
-      const SKY_FROM = 12, SKY_TO = 16;
-      const CROP_TOP = 0.35;         // white sky trimmed off the top of every frame
-      const HORIZON = 0.43;          // hills start at ~43% of the frame height
-      const captions = [...document.querySelectorAll(".caption")];
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      const images = new Array(FRAME_COUNT);
-      let loaded = 0, introLoaded = 0, introStarted = false;
-      let introPos = 0;         // frame position during the intro; null once it is over
-      let drawnPos = -1, drawnComplete = false;
-      let ticking = false;
-      let dpr = 1;
-
-      for (let i = 0; i < FRAME_COUNT; i++) {
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = img.onerror = () => {
-          loaded++;
-          loader.textContent = `Loading ${Math.round((loaded / FRAME_COUNT) * 100)}%`;
-          if (loaded === FRAME_COUNT) loader.classList.add("done");
-          if (i <= INTRO_END && ++introLoaded === INTRO_END + 1) startIntro();
-          drawnPos = -1; requestRender();
-        };
-        img.src = framePath(i + 1);
-        images[i] = img;
-      }
-
-      const ready = (img) => img && img.complete && img.naturalWidth > 0;
-
-      function progress() {
-        const rect = scrolly.getBoundingClientRect();
-        const total = scrolly.offsetHeight - window.innerHeight;
-        return Math.min(1, Math.max(0, -rect.top / total));
-      }
-
-      function scrollPos(p) {
-        for (let k = 1; k < KEYS.length; k++) {
-          const [p0, f0] = KEYS[k - 1], [p1, f1] = KEYS[k];
-          if (p <= p1) return f0 + (f1 - f0) * ((p - p0) / (p1 - p0));
-        }
-        return KEYS[KEYS.length - 1][1];
-      }
-
-      const targetPos = () => (introPos !== null ? introPos : scrollPos(progress()));
-
-      function nearestLoaded(idx) {
-        for (let d = 0; d < FRAME_COUNT; d++) {
-          for (const j of [idx - d, idx + d]) if (ready(images[j])) return images[j];
-        }
-        return null;
-      }
-
-      // Portrait (phones): trim the empty white sky at the top and a little at the bottom,
-      // zoom in slightly, and keep the image and caption together as one centred group.
-      const PORTRAIT = { cropTop: CROP_TOP, cropBottom: 0.12, zoom: 1.08, gap: 12 };
-      const NAV_H = 64;
-      const stage = document.querySelector(".stage");
-      let portraitRect = null;
-
-      function layoutPortrait(cw, ch) {
-        const sy = IMG_H * PORTRAIT.cropTop;
-        const sh = IMG_H * (1 - PORTRAIT.cropTop - PORTRAIT.cropBottom);
-        const gap = PORTRAIT.gap * dpr, top = NAV_H * dpr, avail = ch - top;
-        const capH = Math.max(...captions.map((c) => c.offsetHeight)) * dpr;  // tallest caption
-        let w = cw * PORTRAIT.zoom, h = w * sh / IMG_W;
-        if (h + gap + capH > avail) { h = Math.max(avail - gap - capH, ch * 0.25); w = h * IMG_W / sh; }
-        const y = top + Math.max(0, (avail - (h + gap + capH)) / 2);
-        stage.style.setProperty("--cap-top", `${(y + h + gap) / dpr}px`);
-        portraitRect = { x: (cw - w) / 2, y, w, h, sy, sh, fadeTop: 0.1 };
-      }
-
-      // Where the frame goes on screen, and which part of the source frame is shown.
-      function frameRect(cw, ch) {
-        if (cw / ch >= 1) {
-          // Landscape: image on the right, near the bottom, sky above it; text on the left.
-          const sy = IMG_H * CROP_TOP, sh = IMG_H - sy;
-          const ar = IMG_W / sh;
-          let w = Math.min(cw * 0.54, ch * 0.85 * ar), h = w / ar;
-          return { x: cw - w, y: ch - h - ch * 0.02, w, h, sy, sh, fadeTop: 0.06 };   // runs to the right edge
-        }
-        if (!portraitRect) layoutPortrait(cw, ch);
-        return portraitRect;
-      }
-
-      // Sky gradient from the top of the page to the horizon, then fading to the page colour.
-      function drawSky(r, pos, cw, ch) {
-        const alpha = Math.min(1, Math.max(0, (pos - SKY_FROM) / (SKY_TO - SKY_FROM)));
-        if (alpha <= 0) return;
-        const imgTop = r.y + r.h * r.fadeTop;
-        const horizon = r.y + ((IMG_H * HORIZON - r.sy) / r.sh) * r.h;
-        const end = Math.min(ch, horizon + ch * 0.15);
-        const at = (y) => Math.min(1, Math.max(0, y / end));
-        const g = ctx.createLinearGradient(0, 0, 0, end);
-        g.addColorStop(0, SKY_TOP);
-        g.addColorStop(at(imgTop), SKY_LOW);
-        g.addColorStop(Math.max(at(imgTop), at(horizon)), SKY_LOW);
-        g.addColorStop(1, BG);
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, cw, end);
-        ctx.globalAlpha = 1;
-      }
-
-      const sharp = document.createElement("canvas");
-      const sctx = sharp.getContext("2d");
-
-      function draw(pos) {
-        const cw = canvas.width, ch = canvas.height;
-        const i = Math.floor(pos), frac = pos - i;
-        let a = images[i], b = images[i + 1];
-        if (!ready(a)) a = nearestLoaded(i);
-        if (!a) return false;
-        const blend = frac > 0.01 && ready(b) && a === images[i];
-
-        const r = frameRect(cw, ch);
-        sharp.width = Math.round(r.w);
-        sharp.height = Math.round(r.h);
-        sctx.globalCompositeOperation = "source-over";
-        sctx.globalAlpha = 1;
-        const sh = r.sh;
-        sctx.drawImage(a, 0, r.sy, IMG_W, sh, 0, 0, sharp.width, sharp.height);
-        if (blend) {             // crossfade to the next frame for smooth motion
-          sctx.globalAlpha = frac;
-          sctx.drawImage(b, 0, r.sy, IMG_W, sh, 0, 0, sharp.width, sharp.height);
-          sctx.globalAlpha = 1;
-        }
-
-        // Fade the top and bottom edges into the page (no side fade).
-        sctx.globalCompositeOperation = "destination-in";
-        const v = sctx.createLinearGradient(0, 0, 0, sharp.height);
-        v.addColorStop(0, "rgba(0,0,0,0)");
-        v.addColorStop(r.fadeTop, "rgba(0,0,0,1)");
-        v.addColorStop(0.8, "rgba(0,0,0,1)");
-        v.addColorStop(1, "rgba(0,0,0,0)");
-        sctx.fillStyle = v;
-        sctx.fillRect(0, 0, sharp.width, sharp.height);
-        sctx.globalCompositeOperation = "source-over";
-
-        ctx.fillStyle = BG;
-        ctx.fillRect(0, 0, cw, ch);
-        drawSky(r, pos, cw, ch);
-        ctx.drawImage(sharp, r.x, r.y);
-        return a === images[i] && (frac <= 0.01 || blend);
-      }
-
-      function render() {
-        ticking = false;
-        const p = progress();
-        const pos = targetPos();
-        if (Math.abs(pos - drawnPos) > 0.005 || !drawnComplete) {
-          drawnComplete = draw(pos);
-          drawnPos = pos;
-        }
-        nav.classList.toggle("solid", scrolly.getBoundingClientRect().bottom <= nav.offsetHeight);
-        hint.style.opacity = p > 0.02 ? 0 : 1;
-        for (const c of captions) c.classList.toggle("active", p >= +c.dataset.from && p < +c.dataset.to);
-      }
-
-      function requestRender() {
-        if (!ticking) { ticking = true; requestAnimationFrame(render); }
-      }
-
-      function startIntro() {
-        if (introStarted || introPos === null) return;
-        introStarted = true;
-        if (reduceMotion) { introPos = null; return requestRender(); }
-        let t0 = null;
-        const step = (now) => {
-          if (introPos === null) return;              // cancelled by scrolling
-          if (t0 === null) t0 = now;
-          const t = Math.min(1, (now - t0) / INTRO_DURATION);
-          introPos = (0.5 - Math.cos(Math.PI * t) / 2) * INTRO_END;  // ease in and out
-          render();
-          if (t < 1) requestAnimationFrame(step); else { introPos = null; render(); }
-        };
-        requestAnimationFrame(step);
-      }
-
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(canvas.clientWidth * dpr);
-        canvas.height = Math.round(canvas.clientHeight * dpr);
-        portraitRect = null;
-        if (canvas.width / canvas.height < 1) layoutPortrait(canvas.width, canvas.height);
-        else stage.style.removeProperty("--cap-top");
-        drawnPos = -1;
-        render();
-      }
-
-      window.addEventListener("scroll", () => {
-        if (introPos !== null && progress() > 0) introPos = null;  // scrolling takes over
-        requestRender();
-      }, { passive: true });
-      window.addEventListener("resize", resize);
-      document.getElementById("year").textContent = new Date().getFullYear();
-      if (progress() > 0) introPos = null;   // opened part-way down: skip the intro
-      resize();
-    })();
-  </script>
+  <script src="assets/site.js"></script>
+  <script src="assets/hero.js"></script>
 </body>
 </html>
