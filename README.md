@@ -12,6 +12,7 @@ Further down, the booking planner writes a WhatsApp message from the form; nothi
 - `assets/styles.css`: all styling
 - `assets/hero.js`: frame animation and the ambient layer
 - `assets/site.js`: WhatsApp links, planner, menu and scroll effects
+- `assets/venom.js`: the tendrils that pull the mouse to the top Book now button (`REACH` and `PULL` set how strong it is)
 
 Fonts (Bricolage Grotesque and Figtree) load from Google Fonts, with system fonts as the fallback.
 

@@ -315,5 +315,14 @@
 
   <script src="assets/site.js"></script>
   <script src="assets/hero.js"></script>
+
+  <!-- melts overlapping shapes into one liquid mass (used by venom.js) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="goo" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur" />
+      <feColorMatrix in="blur" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" />
+    </filter>
+  </svg>
+  <script src="assets/venom.js"></script>
 </body>
 </html>

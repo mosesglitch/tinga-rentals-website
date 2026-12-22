@@ -242,11 +242,18 @@
     }
   }
 
+  // The open sky: below the nav and above the tractor's cab, wherever the frame sits on screen.
+  function skyBand() {
+    const r = scene.r, cabTop = (r.y + ((IMG_H * 0.395 - r.sy) / r.sh) * r.h) / dpr;
+    return [76, Math.max(84, cabTop)];
+  }
+
   function flock(x, y, dir) {
-    const speed = rand(55, 85) * dir;
-    for (let i = 0; i < 5; i++) {
-      birds.push({ x: x - dir * (i * 24 + rand(-6, 6)), y: y + (i % 2 ? 1 : -1) * i * 7 + rand(-4, 4),
-                   v: speed, p: rand(0, 7), s: rand(5, 8) });
+    const small = life.width < life.height;       // phones: fewer, smaller birds in a tighter group
+    const k = small ? 0.6 : 1, speed = rand(55, 85) * k * dir;
+    for (let i = 0; i < (small ? 3 : 5); i++) {
+      birds.push({ x: x - dir * (i * 24 + rand(-6, 6)) * k, y: y + (i % 2 ? 1 : -1) * i * 3 * k + rand(-2, 2),
+                   v: speed, p: rand(0, 7), s: rand(5, 8) * k });
     }
   }
 
@@ -273,10 +280,10 @@
       lctx.drawImage(cloud, c.x * w, c.y * h, cw, 140 * c.s);
     }
 
-    // birds: a flock crosses now and then; clicking the sky sends up another
+    // birds: a flock crosses now and then; clicking or tapping the sky sends up another
     if (farm > 0.9 && t > nextFlock) {
       const dir = Math.random() < 0.7 ? 1 : -1;
-      flock(dir > 0 ? -20 : w + 20, h * rand(0.13, 0.27), dir);
+      flock(dir > 0 ? -20 : w + 20, rand(...skyBand()), dir);
       nextFlock = t + rand(9, 15);
     }
     lctx.globalAlpha = farm * 0.75;
@@ -357,10 +364,11 @@
       mouse.x = e.clientX - b.left; mouse.y = e.clientY - b.top;
     });
     stage.addEventListener("pointerleave", () => { mouse.x = mouse.y = -1e4; });
-    stage.addEventListener("pointerdown", (e) => {
+    stage.addEventListener("click", (e) => {
       if (e.target.closest("a") || scene.pos < SKY_TO) return;
-      const b = stage.getBoundingClientRect();
-      flock(e.clientX - b.left, e.clientY - b.top, e.clientX < b.width / 2 ? 1 : -1);
+      const b = stage.getBoundingClientRect(), y = e.clientY - b.top, [top, bottom] = skyBand();
+      if (y > bottom + 30) return;                // only the sky sends up birds
+      flock(e.clientX - b.left, Math.min(bottom, Math.max(top, y)), e.clientX < b.width / 2 ? 1 : -1);
     });
     new IntersectionObserver(([entry]) => { stageVisible = entry.isIntersecting; }).observe(stage);
     requestAnimationFrame(animate);
